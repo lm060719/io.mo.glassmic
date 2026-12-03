@@ -48,7 +48,6 @@ import io.mo.glassmic.ui.common.GlassIconButton
 import io.mo.glassmic.ui.common.GlassPage
 import io.mo.glassmic.ui.common.GroupCard
 import io.mo.glassmic.ui.common.MonoFamily
-import io.mo.glassmic.ui.common.OutlineGlassButton
 import io.mo.glassmic.ui.common.PrimaryButton
 import io.mo.glassmic.ui.common.SectionLabel
 import io.mo.glassmic.ui.common.Segmented
@@ -167,7 +166,6 @@ fun DiagnosticScreen(
                         value = scopeText,
                         valueColor = t.ok,
                         statusDotColor = t.ok,
-                        subtitle = "若目标 App 没声音，请确认包名在生效清单内"
                     )
 
                     // 音频源就绪
@@ -235,19 +233,16 @@ fun DiagnosticScreen(
                         label = stringResource(R.string.diag_hook_aaudio),
                         value = "AAudioStream_read",
                         valueColor = t.ok,
-                        subtitle = "ShadowHook NDK 原生层拦截"
                     )
                     DiagRow(
                         label = stringResource(R.string.diag_hook_opensl),
                         value = "slCreateEngine / BQ",
                         valueColor = t.ok,
-                        subtitle = "OpenSL ES 录音缓冲队列 Hook"
                     )
                     DiagRow(
                         label = stringResource(R.string.diag_hook_audiorecord_native),
                         value = "AudioRecord::read",
                         valueColor = t.ok,
-                        subtitle = "libaudioclient.so C++ 实例拦截"
                     )
                 }
             }
@@ -334,12 +329,6 @@ fun DiagnosticScreen(
                             DecisionItemRow(d)
                         }
                     }
-                    Text(
-                        stringResource(R.string.diag_decisions_hint),
-                        style = TextStyle(fontSize = 12.sp),
-                        color = t.ink3,
-                        modifier = Modifier.padding(vertical = 8.dp)
-                    )
                 }
             }
 
@@ -378,14 +367,7 @@ fun DiagnosticScreen(
                 }
             }
 
-            item {
-                OutlineGlassButton(
-                    text = if (state.exporting) stringResource(R.string.diag_exporting) else stringResource(R.string.settings_export_diag),
-                    onClick = vm::exportDiagnostic,
-                    enabled = !state.exporting,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
-            }
+
         }
     }
 }
@@ -468,7 +450,6 @@ private fun ProbeCard(
     }
     GlassCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.diag_probe_hint), fontSize = 13.sp, lineHeight = 20.sp, color = t.ink2)
             Row(
                 Modifier.fillMaxWidth().height(36.dp),
                 horizontalArrangement = Arrangement.spacedBy(3.dp),

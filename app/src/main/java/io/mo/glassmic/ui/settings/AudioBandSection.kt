@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.sp
 import io.mo.glassmic.ui.common.GlassSlider
 import io.mo.glassmic.ui.common.GlassTextField
 import io.mo.glassmic.ui.common.SoftButton
+import io.mo.glassmic.ui.common.ToggleRow
 import io.mo.glassmic.ui.common.glass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,9 +52,8 @@ internal fun AudioBandSection(config: AudioBand, onEnabled: (Boolean) -> Unit, o
         else -> 3
     }
     Section(stringResource(R.string.settings_band_title)) {
-        SwitchRow(
-            label = stringResource(R.string.settings_band_enabled),
-            hint = stringResource(R.string.settings_band_hint),
+        ToggleRow(
+            title = stringResource(R.string.settings_band_enabled),
             checked = band.enabled,
             onChange = onEnabled
         )
@@ -99,7 +99,6 @@ internal fun AudioBandSection(config: AudioBand, onEnabled: (Boolean) -> Unit, o
                 )
                 if (!valid) Text(stringResource(R.string.settings_band_invalid), color = glass.err, fontSize = 12.sp)
                 SoftButton(stringResource(R.string.settings_band_apply), apply, enabled = valid, textColor = glass.primaryInk)
-                Text(stringResource(R.string.settings_band_preview_hint), fontSize = 12.sp, lineHeight = 17.sp, color = glass.ink3)
             }
         }
     }

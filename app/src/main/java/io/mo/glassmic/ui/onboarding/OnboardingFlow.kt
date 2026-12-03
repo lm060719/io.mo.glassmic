@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +13,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -37,7 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -51,6 +50,9 @@ import io.mo.glassmic.ui.common.CheckCircle
 import io.mo.glassmic.ui.common.GlassCard
 import io.mo.glassmic.ui.common.GlassPage
 import io.mo.glassmic.ui.common.GroupCard
+import io.mo.glassmic.ui.common.LargeTitle
+import io.mo.glassmic.ui.common.SectionLabel
+import io.mo.glassmic.ui.common.SettingRow
 import io.mo.glassmic.ui.common.PrimaryButton
 import io.mo.glassmic.ui.common.SoftButton
 import io.mo.glassmic.ui.common.glass
@@ -86,15 +88,6 @@ fun OnboardingFlow(
                 .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 两段进度条
-            val t = glass
-            Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.weight(1f).height(4.dp).background(t.primary, RoundedCornerShape(2.dp)))
-                Box(
-                    Modifier.weight(1f).height(4.dp)
-                        .background(if (ui.step != OnboardingStep.Disclaimer) t.primary else t.fill, RoundedCornerShape(2.dp))
-                )
-            }
             when (ui.step) {
                 OnboardingStep.Disclaimer -> DisclaimerPage(
                     agreed = ui.disclaimerAgreed,
@@ -109,20 +102,10 @@ fun OnboardingFlow(
                     toast = toast
                 )
                 OnboardingStep.Done -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = t.primary)
+                    CircularProgressIndicator(color = glass.primary)
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun StepHeader(step: Int, title: String, subtitle: String? = null) {
-    val t = glass
-    Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.onboarding_step, step, 2), fontSize = 13.sp, color = t.ink3)
-        Text(title, fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp)
-        if (subtitle != null) Text(subtitle, fontSize = 14.sp, color = t.ink2)
     }
 }
 
@@ -133,7 +116,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DisclaimerPage(
     onContinue: () -> Unit
 ) {
     val t = glass
-    StepHeader(1, stringResource(R.string.onboarding_disclaimer_title))
+    LargeTitle(stringResource(R.string.onboarding_disclaimer_title))
 
     val paragraphs = stringResource(R.string.onboarding_disclaimer_body)
         .split("\n\n").map { it.trim() }.filter { it.isNotEmpty() }
@@ -153,7 +136,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.DisclaimerPage(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .clickable { onToggle(!agreed) }
+            .toggleable(value = agreed, role = Role.Checkbox, onValueChange = onToggle)
+            .heightIn(min = 48.dp)
             .padding(4.dp),
         verticalAlignment = Alignment.Top
     ) {
@@ -170,7 +154,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.DisclaimerPage(
     )
 }
 
-private enum class PermKey { Root, Notification, Overlay, File, Fgs, Safe }
+private enum class PermKey { Root, Notification, Overlay, File, Fgs }
 
 @Composable
 private fun androidx.compose.foundation.layout.ColumnScope.PermissionsPage(
@@ -183,61 +167,29 @@ private fun androidx.compose.foundation.layout.ColumnScope.PermissionsPage(
     val t = glass
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val required = stringResource(R.string.onboarding_tag_required)
-    val optional = stringResource(R.string.onboarding_tag_optional)
+    LargeTitle(stringResource(R.string.onboarding_perm_title))
 
-    data class Row4(val key: PermKey, val title: String, val tag: String, val hint: String, val ok: Boolean)
-    val rows = listOf(
-        Row4(PermKey.Root, stringResource(R.string.perm_root_title), required, stringResource(R.string.perm_root_hint), permissions.root == PermissionStatus.GRANTED),
-        Row4(PermKey.Notification, stringResource(R.string.perm_notif_title), required, stringResource(R.string.perm_notif_hint), permissions.notification == PermissionStatus.GRANTED),
-        Row4(PermKey.Overlay, stringResource(R.string.perm_overlay_title), optional, stringResource(R.string.perm_overlay_hint), permissions.overlay == PermissionStatus.GRANTED),
-        Row4(PermKey.File, stringResource(R.string.perm_file_title), required, stringResource(R.string.perm_file_hint), permissions.fileAccess == PermissionStatus.GRANTED),
-        Row4(PermKey.Fgs, stringResource(R.string.perm_fgs_title), required, stringResource(R.string.perm_fgs_hint), permissions.foregroundService == PermissionStatus.GRANTED),
-        Row4(PermKey.Safe, stringResource(R.string.perm_safemode_title), "", stringResource(R.string.perm_safemode_hint), permissions.safeModeOk)
-    )
-    val missing = rows.count { !it.ok }
-
-    StepHeader(
-        2,
-        stringResource(R.string.onboarding_perm_title),
-        if (missing > 0) stringResource(R.string.onboarding_perm_missing, missing) else stringResource(R.string.onboarding_perm_ready)
-    )
-
-    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-        GroupCard(radius = 26.dp) {
-            rows.forEach { r ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val (bg, fg) = when {
-                        r.ok -> t.okSoft to t.ok
-                        r.tag == required -> t.errSoft to t.err
-                        else -> t.warnSoft to t.warn
-                    }
-                    Box(Modifier.size(28.dp).background(bg, CircleShape), contentAlignment = Alignment.Center) {
-                        Text(if (r.ok) "✓" else "!", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = fg)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(r.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                            if (r.tag.isNotEmpty()) {
-                                Spacer(Modifier.width(6.dp))
-                                Text(r.tag, fontSize = 11.sp, color = t.ink3)
-                            }
-                        }
-                        Text(r.hint, fontSize = 12.sp, lineHeight = 17.sp, color = t.ink3)
-                    }
-                    if (!r.ok && r.key != PermKey.Safe) {
-                        Spacer(Modifier.width(10.dp))
-                        SoftButton(
-                            stringResource(R.string.onboarding_grant),
-                            onClick = { (context as? Activity)?.let { launchGrantIntent(it, r.key) } },
-                            height = 34.dp,
-                            background = t.primarySoft,
-                            textColor = t.primaryInk
-                        )
-                    }
-                }
-            }
+    Column(
+        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        val grant: (PermKey) -> Unit = { key ->
+            (context as? Activity)?.let { launchGrantIntent(it, key) }
+        }
+        SectionLabel(stringResource(R.string.onboarding_tag_required))
+        GroupCard {
+            PermissionRow(R.string.perm_root_title, permissions.root, { grant(PermKey.Root) },
+                help = if (permissions.root != PermissionStatus.GRANTED) stringResource(R.string.perm_root_hint) else null)
+            PermissionRow(R.string.perm_notif_title, permissions.notification, { grant(PermKey.Notification) })
+            PermissionRow(R.string.perm_file_title, permissions.fileAccess, { grant(PermKey.File) })
+            PermissionRow(R.string.perm_fgs_title, permissions.foregroundService, { grant(PermKey.Fgs) })
+        }
+        SectionLabel(stringResource(R.string.onboarding_tag_optional))
+        GroupCard {
+            PermissionRow(R.string.perm_overlay_title, permissions.overlay, { grant(PermKey.Overlay) })
+        }
+        if (!permissions.safeModeOk) {
+            Text(stringResource(R.string.safe_mode_title), color = t.err, modifier = Modifier.padding(horizontal = 6.dp))
         }
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             SoftButton(
@@ -262,6 +214,18 @@ private fun androidx.compose.foundation.layout.ColumnScope.PermissionsPage(
     )
 }
 
+@Composable
+private fun PermissionRow(title: Int, status: PermissionStatus, onGrant: () -> Unit, help: String? = null) {
+    val granted = status == PermissionStatus.GRANTED
+    SettingRow(title = stringResource(title), subtitle = help, onClick = if (granted) null else onGrant) {
+        Text(
+            stringResource(if (granted) R.string.onboarding_granted else R.string.onboarding_grant),
+            color = if (granted) glass.okInk else glass.primaryInk,
+            fontSize = 13.sp
+        )
+    }
+}
+
 private fun launchGrantIntent(activity: Activity, key: PermKey) {
     val pkgUri = android.net.Uri.parse("package:${activity.packageName}")
     val intent = when (key) {
@@ -270,7 +234,6 @@ private fun launchGrantIntent(activity: Activity, key: PermKey) {
             .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
         PermKey.Overlay -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri)
         PermKey.File, PermKey.Fgs -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(pkgUri)
-        PermKey.Safe -> Intent(Settings.ACTION_SETTINGS)
     }
     runCatching { activity.startActivity(intent) }
 }

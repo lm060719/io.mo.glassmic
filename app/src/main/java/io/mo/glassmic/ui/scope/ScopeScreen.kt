@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Sync
@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,7 +57,7 @@ import io.mo.glassmic.ui.common.Dot
 import io.mo.glassmic.ui.common.GlassIconButton
 import io.mo.glassmic.ui.common.GlassPage
 import io.mo.glassmic.ui.common.GlassSearchField
-import io.mo.glassmic.ui.common.GlassToggle
+import io.mo.glassmic.ui.common.ToggleRow
 import io.mo.glassmic.ui.common.MonoFamily
 import io.mo.glassmic.ui.common.Segmented
 import io.mo.glassmic.ui.common.SoftButton
@@ -111,11 +112,9 @@ fun ScopeScreen(
         ) {
             item {
                 BackHeader(stringResource(R.string.scope_title), onBack) {
-                    Text(
-                        if (allApps) stringResource(R.string.scope_all_apps_selected)
-                        else stringResource(R.string.scope_selected_count, state.whitelist.size),
-                        fontSize = 13.sp, color = t.ink3
-                    )
+                    if (!allApps) {
+                        Text(stringResource(R.string.scope_selected_count, state.whitelist.size), fontSize = 13.sp, color = t.ink2)
+                    }
                     if (!state.audioPolicyBackend) {
                         Spacer(Modifier.width(10.dp))
                         GlassIconButton(
@@ -130,26 +129,20 @@ fun ScopeScreen(
 
             if (state.audioPolicyBackend) {
                 item {
-                    Column(Modifier.padding(top = 6.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Segmented(
-                            options = listOf(
-                                true to stringResource(R.string.scope_audio_policy_all_apps),
-                                false to stringResource(R.string.scope_mode_whitelist)
-                            ),
-                            selected = state.audioPolicyAllApps,
-                            onSelect = vm::setAudioPolicyAllApps,
-                            height = 38.dp,
-                            fontSize = 14.sp
-                        )
-                        Text(
-                            stringResource(if (allApps) R.string.scope_audio_policy_all_apps_hint else R.string.backend_scope_hint),
-                            fontSize = 12.sp, lineHeight = 18.sp, color = t.ink3,
-                            modifier = Modifier.padding(horizontal = 6.dp)
-                        )
-                    }
+                    Segmented(
+                        options = listOf(
+                            true to stringResource(R.string.scope_audio_policy_all_apps),
+                            false to stringResource(R.string.scope_mode_whitelist)
+                        ),
+                        selected = state.audioPolicyAllApps,
+                        onSelect = vm::setAudioPolicyAllApps,
+                        modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
+                        height = 38.dp,
+                        fontSize = 14.sp
+                    )
                 }
-            } else {
-                item { LsposedBanner(isBound = state.isLsposedServiceBound) }
+            } else if (!state.isLsposedServiceBound) {
+                item { LsposedUnavailable() }
             }
 
             item {
@@ -159,18 +152,25 @@ fun ScopeScreen(
                 )
             }
 
+            item {
+                ToggleRow(
+                    title = stringResource(R.string.scope_show_system_apps),
+                    checked = state.showSystemApps,
+                    onChange = vm::setShowSystemApps
+                )
+            }
+
             appList(
                 state = state,
                 enabled = !allApps,
-                onToggleApp = vm::toggleApp,
-                onToggleSystem = vm::setShowSystemApps
+                onToggleApp = vm::toggleApp
             )
         }
     }
 }
 
 @Composable
-private fun LsposedBanner(isBound: Boolean) {
+private fun LsposedUnavailable() {
     val t = glass
     val ctx = LocalContext.current
     Column(
@@ -178,47 +178,40 @@ private fun LsposedBanner(isBound: Boolean) {
             .fillMaxWidth()
             .padding(top = 4.dp, bottom = 12.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isBound) t.okSoft else t.warnSoft)
+            .background(t.warnSoft)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Dot(if (isBound) t.ok else t.warn)
+            Dot(t.warn)
             Spacer(Modifier.width(8.dp))
             Text(
-                stringResource(if (isBound) R.string.scope_service_bound_banner else R.string.scope_service_unbound_banner),
+                stringResource(R.string.scope_service_unbound_banner),
                 fontSize = 12.sp, lineHeight = 17.sp,
-                color = if (isBound) t.okInk else t.warnInk
+                color = t.warnInk
             )
         }
-        if (!isBound) {
-            SoftButton(
-                stringResource(R.string.scope_open_lsposed),
-                onClick = {
-                    if (!openLSPosedManager(ctx)) {
-                        Toast.makeText(ctx, ctx.getString(R.string.scope_open_lsposed_failed), Toast.LENGTH_SHORT).show()
-                    }
-                },
-                background = t.bgSolid.copy(alpha = 0.6f),
-                textColor = t.warnInk
-            )
-        }
+        SoftButton(
+            stringResource(R.string.scope_open_lsposed),
+            onClick = {
+                if (!openLSPosedManager(ctx)) {
+                    Toast.makeText(ctx, ctx.getString(R.string.scope_open_lsposed_failed), Toast.LENGTH_SHORT).show()
+                }
+            },
+            background = t.bgSolid.copy(alpha = 0.6f),
+            textColor = t.warnInk
+        )
     }
 }
 
-/**
- * 应用列表：每行一个 LazyColumn item，拼成一张圆角卡片（首段圆上角、末段圆下角），
- * 应用多时仍保持懒加载。末尾固定一行「显示系统应用」开关。
- */
 private fun LazyListScope.appList(
     state: ScopeUiState,
     enabled: Boolean,
-    onToggleApp: (String) -> Unit,
-    onToggleSystem: (Boolean) -> Unit
+    onToggleApp: (String) -> Unit
 ) {
     val visible = if (state.loading) emptyList() else state.filteredApps
     item(key = "list_head") {
-        CardSegment(top = true, bottom = false) {
+        CardSegment(top = true, bottom = visible.isEmpty()) {
             when {
                 state.loading -> Column(
                     Modifier.fillMaxWidth().padding(vertical = 28.dp),
@@ -237,22 +230,16 @@ private fun LazyListScope.appList(
             }
         }
     }
-    items(visible, key = { it.packageName }) { app ->
-        CardSegment(top = false, bottom = false) {
+    itemsIndexed(visible, key = { _, app -> app.packageName }) { index, app ->
+        val last = index == visible.lastIndex
+        CardSegment(top = false, bottom = last) {
             AppRow(
                 app = app,
                 checked = app.packageName in state.whitelist,
                 enabled = enabled,
+                showDivider = !last,
                 onToggle = { onToggleApp(app.packageName) }
             )
-        }
-    }
-    item(key = "list_tail") {
-        CardSegment(top = false, bottom = true) {
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.scope_show_system_apps), fontSize = 14.sp, color = glass.ink2, modifier = Modifier.weight(1f))
-                GlassToggle(state.showSystemApps, onToggleSystem)
-            }
         }
     }
 }
@@ -279,6 +266,7 @@ private fun AppRow(
     app: AppItem,
     checked: Boolean,
     enabled: Boolean,
+    showDivider: Boolean,
     onToggle: () -> Unit
 ) {
     val t = glass
@@ -286,7 +274,7 @@ private fun AppRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(enabled = enabled, onClick = onToggle)
+                .toggleable(value = checked, enabled = enabled, role = Role.Checkbox) { onToggle() }
                 .alpha(if (enabled) 1f else 0.4f)
                 .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -296,7 +284,7 @@ private fun AppRow(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(app.label, fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    app.packageName + if (app.isSystem) " · " + stringResource(R.string.scope_system_tag) else "",
+                    app.packageName,
                     fontSize = 12.sp, color = t.ink3, fontFamily = MonoFamily,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
@@ -304,7 +292,7 @@ private fun AppRow(
             Spacer(Modifier.width(12.dp))
             CheckCircle(checked)
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(t.divider))
+        if (showDivider) Box(Modifier.fillMaxWidth().height(1.dp).background(t.divider))
     }
 }
 

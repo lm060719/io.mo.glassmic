@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import io.mo.glassmic.ui.theme.LocalReduceMotion
 import kotlinx.coroutines.launch
 
@@ -123,10 +124,11 @@ fun Modifier.pressScale(source: MutableInteractionSource, enabled: Boolean = tru
 fun Modifier.liquidClickable(
     enabled: Boolean = true,
     pressed: Float = 0.96f,
+    role: Role = Role.Button,
     onClick: () -> Unit
 ): Modifier = composed {
     val source = remember { MutableInteractionSource() }
     this
         .pressScale(source, enabled, pressed)
-        .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
+        .clickable(interactionSource = source, indication = null, enabled = enabled, role = role, onClick = onClick)
 }

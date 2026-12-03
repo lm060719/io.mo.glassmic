@@ -15,7 +15,6 @@ import io.mo.glassmic.data.config.ConfigStore
 import io.mo.glassmic.data.config.StaleScopeCleaner
 import io.mo.glassmic.data.db.AudioDao
 import io.mo.glassmic.data.runtime.BootGateRepository
-import io.mo.glassmic.data.runtime.AudioStatsRepository
 import io.mo.glassmic.data.runtime.HookActivity
 import io.mo.glassmic.data.runtime.HookStatusRepository
 import io.mo.glassmic.data.runtime.RuntimeStateHolder
@@ -48,16 +47,9 @@ data class HomeUiState(
     val hookLastPkg: String? = null,
     val hookLastPingMs: Long = 0L,
     val hookApi: Int = 0,
-    val interceptReads: Long = 0L,
-    val interceptBytes: Long = 0L,
-    val interceptLastMs: Long = 0L,
-    val interceptLastPkg: String? = null,
     val audioPolicyBackend: Boolean = false,
     val playbackPolicy: ProtoPolicy = ProtoPolicy.LOOP,
     val sourceEmoji: String = "🎵",
-    val groupPlainName: String = "",
-    /** 生效范围卡片上展示的前几个应用包名。 */
-    val scopePackages: List<String> = emptyList(),
     val scopeAllApps: Boolean = false
 )
 
@@ -73,11 +65,10 @@ class HomeViewModel @Inject constructor(
     private val liveCapture: io.mo.glassmic.root.LiveCaptureController,
     audioDao: AudioDao,
     hookStatusRepo: HookStatusRepository,
-    audioStatsRepo: AudioStatsRepository,
     staleScopeCleaner: StaleScopeCleaner
 ) : ViewModel() {
     init {
-        // 勾选过的应用被卸载后从生效范围里剔除，否则首页会显示空白图标（#43）。
+        // Remove uninstalled apps from the saved scope.
         staleScopeCleaner.start()
     }
 
@@ -86,16 +77,14 @@ class HomeViewModel @Inject constructor(
     private val groupsFlow = audioDao.observeGroups()
     private val clipsFlow = audioDao.observeAllClips()
     private val hookFlow = hookStatusRepo.flow
-    private val statsFlow = audioStatsRepo.flow
 
     val state: StateFlow<HomeUiState> = combine(
         combine(runtime.flow, configStore.flow) { rt, cfg -> rt to cfg },
         combine(groupsFlow, clipsFlow) { g, c -> g to c },
-        combine(hookFlow, statsFlow) { h, s -> h to s }
-    ) { rtCfg, groupsClips, hookStats ->
+        hookFlow
+    ) { rtCfg, groupsClips, hook ->
         val (rt, cfg) = rtCfg
         val (groups, clips) = groupsClips
-        val (hook, stats) = hookStats
         val clip = clips.firstOrNull { it.id == rt.currentAudioId }
         val group = groups.firstOrNull { it.id == rt.currentGroupId }
         HomeUiState(
@@ -119,14 +108,8 @@ class HomeViewModel @Inject constructor(
                 SourceType.REAL_MIC -> "🎙️"
                 SourceType.LIVE -> "📡"
             },
-            groupPlainName = when (rt.currentSourceType) {
-                SourceType.FILE -> group?.name.orEmpty()
-                else -> ""
-            },
             playbackPolicy = cfg.playbackPolicy,
             scopeAllApps = cfg.injectionBackend == io.mo.glassmic.proto.InjectionBackend.AUDIO_POLICY && cfg.audioPolicyAllApps,
-            scopePackages = (if (cfg.injectionBackend == io.mo.glassmic.proto.InjectionBackend.AUDIO_POLICY)
-                cfg.audioPolicyTargets() else cfg.whitelistList).take(4),
             policyLabel = when (cfg.playbackPolicy) {
                 ProtoPolicy.SILENCE -> AppLocale.string(context, R.string.home_policy_silence)
                 ProtoPolicy.LOOP -> AppLocale.string(context, R.string.library_policy_loop)
@@ -154,11 +137,7 @@ class HomeViewModel @Inject constructor(
             hookActivity = hook.activity,
             hookLastPkg = hook.lastPackage,
             hookLastPingMs = hook.lastPingMs,
-            hookApi = hook.api,
-            interceptReads = stats.totalReads,
-            interceptBytes = stats.totalBytes,
-            interceptLastMs = stats.lastInterceptMs,
-            interceptLastPkg = stats.lastPackage
+            hookApi = hook.api
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HomeUiState())
 

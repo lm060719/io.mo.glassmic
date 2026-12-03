@@ -95,6 +95,7 @@ import io.mo.glassmic.ui.common.Dot
 import io.mo.glassmic.ui.common.GlassSlider
 import io.mo.glassmic.ui.common.GlassTextField
 import io.mo.glassmic.ui.common.GlassToggle
+import io.mo.glassmic.ui.common.ToggleRow
 import io.mo.glassmic.ui.common.MonoFamily
 import io.mo.glassmic.ui.common.Segmented
 import io.mo.glassmic.ui.common.glass
@@ -381,20 +382,17 @@ internal fun TtsSettings(
     delayMs: Int,
     onSetDelay: (Int) -> Unit,
 ) {
-    val t = glass
     // 自定义延时输入展开后内容会变长，小屏上会顶出屏幕，这里给一个滚动兜底
     Column(
         modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.float_tts_progress_bar), fontSize = 15.sp, modifier = Modifier.weight(1f))
-            GlassToggle(progressBarEnabled, onToggleProgressBar)
-        }
-        Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.float_tts_delay), fontSize = 15.sp)
-            Text(stringResource(R.string.float_tts_delay_hint), fontSize = 12.sp, lineHeight = 17.sp, color = t.ink3)
-        }
+        ToggleRow(
+            title = stringResource(R.string.float_tts_progress_bar),
+            checked = progressBarEnabled,
+            onChange = onToggleProgressBar
+        )
+        Text(stringResource(R.string.float_tts_delay), fontSize = 15.sp, modifier = Modifier.padding(horizontal = 4.dp))
         TtsDelaySetting(delayMs, onSetDelay)
     }
 }

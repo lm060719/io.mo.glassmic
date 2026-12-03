@@ -7,7 +7,6 @@
     <string name="backend_lsposed">LSPosed（默认）</string>
     <string name="backend_audio_policy">AudioPolicy（Root，实验性）</string>
     <string name="backend_switch_hint">关闭总开关后可切换注入方式。</string>
-    <string name="backend_policy_hint">需授予 Root。请在生效范围中只选择一个普通应用。播放后即开始推送音频，无需等待目标开麦；建议先开麦再播放。部分系统或正在录音的应用可能需要重新开麦才能切换路由。</string>
     <string name="backend_idle">未注入（关闭或使用真实麦克风）</string>
     <string name="backend_starting">正在请求 Root 并启动注入</string>
     <string name="backend_active">音频路由已注册</string>
@@ -15,18 +14,15 @@
     <string name="backend_failed">注入失败，未启用替代后端</string>
     <string name="backend_retry">重试注入</string>
     <string name="backend_scope_error">请在生效范围中选择至少一个 AudioPolicy 目标应用，或开启“全部应用”。</string>
-    <string name="backend_scope_hint">AudioPolicy 模式：可勾选多个应用，或开启“全部应用”。此选择与 LSPosed 的应用列表分别保存，不需要申请 LSPosed 作用域。修改目标时注入会短暂重启。</string>
     <string name="backend_target_error">暂不支持系统应用、桌面、输入法或 GlassMic 自身。</string>
     <string name="backend_shared_uid_error">目标与其他应用共用 UID，需同时勾选共用该 UID 的全部应用。</string>
     <string name="backend_targets_active">%1$d 个应用</string>
     <string name="backend_targets_skipped">，已跳过 %1$d 个不支持的应用</string>
     <string name="backend_no_eligible_apps">没有可注入的应用：需为非系统应用且声明了录音权限。</string>
     <string name="scope_audio_policy_all_apps">全部应用</string>
-    <string name="scope_audio_policy_all_apps_hint">对所有声明了录音权限的第三方应用生效；系统应用、桌面、输入法和 GlassMic 自身除外。新安装的应用会自动加入。</string>
     <string name="scope_all_apps_selected">全部应用</string>
     <string name="backend_root_error">Root 进程未就绪就退出，请检查 Root 授权及系统支持。</string>
     <string name="backend_start_timeout">等待 Root 授权或音频路由注册超时，请检查授权后重试。</string>
-    <string name="backend_status_hint">AudioPolicy 模式，请以下方路由状态为准</string>
     <!-- App 基础 -->
     <string name="app_name">璃麦 GlassMic</string>
     <string name="xposed_description">GlassMic / 璃麦 - 虚拟麦克风测试模块</string>
@@ -53,21 +49,14 @@
     <string name="perm_root_title">Root 授权</string>
     <string name="perm_root_hint">请在 Magisk / KernelSU 管理器中授予 GlassMic Root 权限。</string>
     <string name="perm_notif_title">通知权限</string>
-    <string name="perm_notif_hint">虚拟麦克风开启时必须显示常驻通知。如关闭通知则无法使用核心功能。</string>
     <string name="perm_overlay_title">悬浮窗权限</string>
-    <string name="perm_overlay_hint">用于显示控制悬浮窗。未授权时将回退到通知 + 主界面控制。</string>
     <string name="perm_file_title">音频文件访问</string>
-    <string name="perm_file_hint">用于导入并读取你选择的本地音频文件。</string>
     <string name="perm_fgs_title">前台服务能力</string>
-    <string name="perm_fgs_hint">用于维持运行态与常驻通知。</string>
-    <string name="perm_safemode_title">安全模式状态</string>
-    <string name="perm_safemode_hint">检测上次是否异常退出。</string>
 
     <!-- 状态 -->
     <string name="status_running">GlassMic 正在运行</string>
     <string name="status_off">GlassMic 已关闭</string>
     <string name="status_using_real">当前使用真实麦克风</string>
-    <string name="status_using_virtual">虚拟麦克风使用中</string>
 
     <!-- 快捷设置磁贴 -->
     <string name="tile_label">璃麦 GlassMic</string>
@@ -82,21 +71,16 @@
     <string name="home_field_scope">范围</string>
     <string name="home_field_floating">悬浮窗</string>
     <string name="home_field_hook">Xposed 注入</string>
-    <string name="home_field_intercept">劫持统计</string>
     <string name="hook_status_never">未检测到（请确认模块已启用并重启设备）</string>
     <string name="hook_status_active">活跃</string>
     <string name="hook_status_stale">已加载（无近期录音事件）</string>
-    <string name="intercept_none">还没拦截到任何 AudioRecord 调用</string>
     <string name="intercept_summary">已劫持 %1$d 次 / %2$s</string>
     <string name="source_real_mic">真实麦克风</string>
     <string name="source_silence">静音</string>
     <string name="source_tts">文字转语音</string>
     <string name="source_live">实时：%1$s</string>
     <string name="live_title">📡 实时应用音频（实验）</string>
-    <string name="live_hint">把另一个 App 正在播放的声音实时送进虚拟麦克风，原 App 仍在本机正常出声。需要 root。</string>
     <string name="live_pick_app">选择音源 App</string>
-    <string name="live_pick_meta">选择要抓取声音的 App（例如音乐、视频播放器）</string>
-    <string name="live_change">更换</string>
     <string name="live_start">开始实时输入</string>
     <string name="live_stop">停止（恢复真实麦克风）</string>
     <string name="live_status_active">输入中</string>
@@ -111,7 +95,6 @@
 
     <!-- 安全模式 -->
     <string name="safe_mode_title">GlassMic 已进入安全模式</string>
-    <string name="safe_mode_subtitle">虚拟麦克风功能已停止</string>
     <string name="safe_mode_exit">退出安全模式</string>
     <string name="safe_mode_export_diag">导出诊断包</string>
     <string name="safe_mode_exit_confirm">退出安全模式后，你可以重新开启 GlassMic。若问题重复出现，请导出诊断包并反馈。</string>
@@ -145,9 +128,7 @@
     <string name="library_title">音频库</string>
     <string name="library_folder_add">关联文件夹</string>
     <string name="library_folder_choose">选择文件夹</string>
-    <string name="library_folder_description">选择本地文件夹，自动识别音频并直接播放，不复制原文件。进入音频库时自动刷新，也可手动刷新。</string>
     <string name="library_folder_recursive">包含子文件夹</string>
-    <string name="library_folder_hint">来自关联文件夹 · 直接读取原文件</string>
     <string name="library_folder_refresh">刷新文件夹</string>
     <string name="library_folder_scanning">正在扫描关联文件夹…</string>
     <string name="library_folder_empty">没有可用音频。将音频放入文件夹后刷新，或在管理分组中恢复已移除的音频。</string>
@@ -181,7 +162,6 @@
     <string name="library_delete_clip_confirm">确认删除该音频？</string>
     <string name="library_cancel">取消</string>
     <string name="library_confirm">确认</string>
-    <string name="library_current_marker">当前音源</string>
     <string name="library_import_failed">导入失败</string>
 
     <!-- 设置页 -->
@@ -196,35 +176,29 @@
     <string name="settings_language_zh">简体中文</string>
     <string name="settings_language_en">English</string>
     <string name="settings_glass_effect">卡片透明</string>
-    <string name="settings_glass_effect_hint">关闭后卡片为实色、去掉背景光斑，可降低功耗</string>
     <string name="settings_reduce_motion">减少动画</string>
 
     <string name="settings_section_tile">快捷磁贴</string>
     <string name="settings_tile_add">添加到快捷设置</string>
-    <string name="settings_tile_add_hint">把 GlassMic 开关磁贴添加到系统下拉快捷设置面板</string>
     <string name="settings_tile_added">磁贴已添加</string>
 
     <string name="settings_section_floating">悬浮窗</string>
     <string name="settings_floating_enabled">允许悬浮窗</string>
-    <string name="settings_floating_enabled_hint">主开关开启后才会显示</string>
     <string name="settings_floating_opacity">不透明度</string>
     <string name="settings_floating_size">悬浮球大小</string>
     <string name="settings_floating_size_small">小</string>
     <string name="settings_floating_size_standard">标准</string>
     <string name="settings_floating_size_large">大</string>
     <string name="settings_floating_icon">悬浮球图标</string>
-    <string name="settings_floating_icon_hint">自定义悬浮球图标，留空使用默认</string>
     <string name="settings_floating_icon_pick">选择图片</string>
     <string name="settings_floating_icon_reset">恢复默认</string>
     <string name="settings_floating_icon_error">图标导入失败</string>
-    <string name="settings_waveform_enabled">实时波形显示</string>
-    <string name="settings_waveform_enabled_hint">开启后弹出独立的实时波形悬浮窗</string>
+    <string name="settings_waveform_enabled">悬浮波形</string>
     <string name="settings_waveform_opacity">波形透明度</string>
     <string name="settings_volume_shortcut">音量键快捷操作</string>
     <string name="settings_volume_shortcut_hint">悬浮窗开启时，双击音量上键播放、双击音量下键暂停。需在 LSPosed 作用域勾选「系统框架」并重启后生效；</string>
 
     <string name="settings_section_policy">默认播放策略</string>
-    <string name="settings_policy_hint">片段组未单独设置时使用</string>
 
     <string name="settings_section_hook">Xposed 注入状态</string>
     <string name="settings_hook_refresh">刷新</string>
@@ -242,7 +216,7 @@
     <string name="settings_clear_log">清空内存日志</string>
     <string name="diag_tap_export">导出回放抓取（WAV）</string>
     <string name="diag_tap_clear">清空回放抓取</string>
-    <string name="diag_tap_hint">调试级别下会自动录下 GlassMic 实际交给目标 App 的音频（仅注入的音频，不含真实麦克风），用于判断断音发生在 GlassMic 还是目标 App 内部。抓取不会放进诊断包，需单独导出。</string>
+    <string name="diag_tap_hint">调试模式会抓取注入音频，不会录制真麦。抓取音频单独导出。</string>
     <string name="settings_pipeline_probe">测试音频管线（本地）</string>
     <string name="settings_pipeline_probe_hint">本地打开 PCM 通道读 1 秒，判断 App 侧管线是否通</string>
     <string name="settings_section_intercept">劫持统计</string>
@@ -297,30 +271,25 @@
     <string name="diag_probe_run">开始推流自检</string>
     <string name="diag_probe_audition">试听推流音频</string>
     <string name="diag_probe_audition_stop">停止试听</string>
-    <string name="diag_probe_hint">本地直接从 PCM 管道拉取音频并可回放试听，验证音频解码与推流管线是否正常通畅。</string>
     <string name="diag_section_decisions">最近拦截决策追踪</string>
     <string name="diag_decisions_empty">暂无应用请求拦截记录（当有目标 App 尝试录音时在此处记录）</string>
-    <string name="diag_decisions_hint">按包保留音源决策变化并合并重复查询。决策来自录音或后台查询，实际替换请查看拦截统计。</string>
     <string name="diag_section_logs">日志管理与诊断包</string>
     <string name="diag_exporting">正在打包诊断数据…</string>
 
     <string name="settings_section_compat">兼容性</string>
     <string name="settings_visibility_compat">严格 ROM 兼容模式</string>
-    <string name="settings_visibility_compat_hint">无效果时打开，会请求 Root 授权，授权后重启手机生效。</string>
+    <string name="settings_visibility_compat_hint">需要 Root 授权，重启设备后生效。</string>
 
     <string name="settings_section_experimental">实验功能</string>
     <string name="settings_experimental_unlock">解锁实验功能</string>
-    <string name="settings_experimental_unlock_hint">仅用于本机音频链路测试</string>
     <string name="settings_exp_stress">音频压力测试</string>
     <string name="settings_exp_high_gain">高增益</string>
     <string name="settings_exp_noise">噪声环境模拟</string>
     <string name="settings_exp_limiter">输出软限幅保护</string>
-    <string name="settings_exp_limiter_hint">平滑压缩音效输出峰值，建议开启。关闭后仍保留格式转换保护，但可能发生削波。</string>
+    <string name="settings_exp_limiter_hint">关闭后，音频峰值可能削波。</string>
     <string name="settings_exp_reverb">混响</string>
-    <string name="settings_exp_reverb_hint">为音源叠加空间回声</string>
     <string name="settings_exp_reverb_amount">混响强度</string>
     <string name="settings_exp_speed">变速</string>
-    <string name="settings_exp_speed_hint">改变播放速度</string>
     <string name="settings_exp_speed_factor">播放速度</string>
 
     <string name="settings_section_about">关于</string>
@@ -340,7 +309,7 @@
     <!-- AI 供应商（TTS）配置页 -->
     <string name="ai_tts_section_access">接入</string>
     <string name="ai_tts_enable">启用 AI TTS</string>
-    <string name="ai_tts_protocol">接口协议</string>
+    <string name="ai_tts_protocol">服务商</string>
     <string name="ai_tts_provider_openai">OpenAI（/audio/speech）</string>
     <string name="ai_tts_provider_gemini">Google Gemini（generateContent）</string>
     <string name="ai_tts_provider_mimo">小米 MiMo（chat/completions）</string>
@@ -350,18 +319,14 @@
     <string name="ai_tts_model_hint">自定义模型 model（留空用默认）</string>
     <string name="ai_tts_fetch_models">获取模型</string>
     <string name="ai_tts_fetching_models">获取中…</string>
-    <string name="ai_tts_models_count">共 %1$d 个，点此重选</string>
+    <string name="ai_tts_choose_model">选择模型</string>
     <string name="ai_tts_section_voice">音色</string>
     <string name="ai_tts_voice_hint">音色 voice（preset / OpenAI / Gemini）</string>
-    <string name="ai_tts_mimo_advanced">MiMo 进阶：模型填 -voicedesign 用文本描述定制音色（写在下方描述框）；填 -voiceclone 复刻音色（选一段 ≤60 秒、≤5MB 的参考音频）。</string>
-    <string name="ai_tts_style_prompt_hint">音色描述 / 风格（voicedesign 必填，preset 可选）</string>
-    <string name="ai_tts_mimo_optimize_text_preview">优化文本（optimize_text_preview）</string>
-    <string name="ai_tts_mimo_stream">流式接收（stream）</string>
-    <string name="ai_tts_mimo_stream_hint">分块接收 PCM16 音频，生成完成后可播放。</string>
-    <string name="ai_tts_mimo_optimize_text_preview_hint">voicedesign 模式下允许 AI 预处理/改写输入文本</string>
-    <string name="ai_tts_clone_sample">参考音频（voiceclone）</string>
-    <string name="ai_tts_clone_sample_selected">已选择样本（≤60 秒 / ≤5MB）</string>
-    <string name="ai_tts_clone_sample_none">未选择——复刻音色需先选一段音频样本</string>
+    <string name="ai_tts_style_prompt_hint">音色描述（voicedesign 必填）</string>
+    <string name="ai_tts_mimo_optimize_text_preview">改写试听文本（voicedesign）</string>
+    <string name="ai_tts_mimo_stream">流式生成</string>
+    <string name="ai_tts_clone_sample">克隆样本（≤60 秒 / 5 MB）</string>
+    <string name="ai_tts_clone_sample_selected">已选择</string>
     <string name="ai_tts_clear">清除</string>
     <string name="ai_tts_choose_audio">选择音频</string>
     <string name="ai_tts_format_hint">返回格式 format（OpenAI：wav / pcm）</string>
@@ -399,7 +364,7 @@
     <string name="float_tab_library">音频库</string>
     <string name="float_current">当前</string>
     <string name="float_settings">设置</string>
-    <string name="float_tts_input_hint">输入要合成的文字，先生成再播放</string>
+    <string name="float_tts_input_hint">输入要朗读的文本</string>
     <string name="float_tts_generating">生成中…</string>
     <string name="float_tts_generate">生成</string>
     <string name="float_tts_play">播放</string>
@@ -407,7 +372,6 @@
     <string name="float_tts_settings_title">文字转语音设置</string>
     <string name="float_tts_progress_bar">播放进度条</string>
     <string name="float_tts_delay">延时播放</string>
-    <string name="float_tts_delay_hint">点「播放」后延后出声，留出切到目标 App 的时间</string>
     <string name="float_tts_delay_off">关</string>
     <string name="float_tts_delay_seconds">%1$ss</string>
     <string name="float_tts_delay_custom">自定义</string>
@@ -421,15 +385,13 @@
 
     <!-- 设置页 → 实时耳返 / 音频监听 -->
     <string name="settings_section_audio_monitor">实时耳返 / 监听</string>
-    <string name="settings_audio_monitor_enabled">开启实时耳返</string>
-    <string name="settings_audio_monitor_enabled_hint">在虚拟麦克风推流时，同步通过耳机/扬声器播放当前替换的音源内容</string>
+    <string name="settings_audio_monitor_enabled">监听虚拟麦克风</string>
     <string name="settings_audio_monitor_volume">耳返监听音量</string>
     <string name="settings_output_gain">注入音量</string>
     <string name="float_volume">注入音量</string>
 
     <string name="settings_band_title">音频频段</string>
     <string name="settings_band_enabled">启用频段滤波</string>
-    <string name="settings_band_hint">对文件和 TTS 全局生效。会改变音色，不能保证消除目标软件的降噪影响。</string>
     <string name="settings_band_preset">频段预设</string>
     <string name="settings_band_original">原声（关闭滤波）</string>
     <string name="settings_band_wide">宽频语音 · 100–8000 Hz</string>
@@ -439,30 +401,18 @@
     <string name="settings_band_high">最高保留频率</string>
     <string name="settings_band_invalid">请输入 20–20000 Hz 的整数，最低频率必须小于最高频率。</string>
     <string name="settings_band_apply">应用输入的频率</string>
-    <string name="settings_band_preview_hint">滑动后松手生效；手动输入后点应用。可开启实时耳返对比音色。目标软件的采样率较低时，实际带宽也会降低。</string>
 
     <!-- 重设计（玻璃 UI） -->
     <string name="tab_mic">麦克风</string>
     <string name="tab_library">音频库</string>
     <string name="tab_settings">设置</string>
     <string name="home_brand">璃麦</string>
-    <string name="home_toggle_master">切换虚拟麦克风</string>
-    <string name="status_using_real_tap">当前使用真实麦克风 · 轻点开启</string>
     <string name="home_paused">已暂停</string>
     <string name="hook_pill_active">活跃</string>
     <string name="hook_pill_stale">已加载</string>
     <string name="hook_pill_never">未检测到</string>
     <string name="home_floating_ball">悬浮球</string>
-    <string name="home_on">已开启</string>
-    <string name="home_off">已关闭</string>
-    <string name="home_floating_hint_off">主开关开启后显示</string>
-    <string name="home_floating_hint_on">轻点悬浮球展开控制面板</string>
-    <string name="home_floating_hint_idle">开启后可在其他应用中控制</string>
-    <string name="home_intercept_value">%1$s 次 · %2$s</string>
-    <string name="home_intercept_last">最近 %1$s</string>
     <string name="policy_real_short">切回真麦</string>
-    <string name="library_count">%1$d 个片段组 · %2$d 段音频</string>
-    <string name="library_policy_prefix">播放策略 · %1$s</string>
     <string name="library_manage_group">管理分组</string>
     <string name="library_set_current">设为当前音源</string>
     <string name="library_set_current_done">已设为当前音源：%1$s</string>
@@ -471,7 +421,6 @@
     <string name="settings_section_audio">音频</string>
     <string name="settings_section_diag_about">诊断与关于</string>
     <string name="settings_export_failed">导出失败</string>
-    <string name="ai_tts_provider_mimo_name">小米 MiMo</string>
     <string name="ai_tts_endpoint_placeholder">留空用官方默认</string>
     <string name="ai_tts_model">模型</string>
     <string name="ai_tts_voice">音色 voice</string>
@@ -481,13 +430,8 @@
     <string name="ai_tts_section_mimo">MiMo 进阶</string>
     <string name="ai_tts_regenerate">重新生成</string>
     <string name="safe_mode_exit_confirm_button">确认退出</string>
-    <string name="scope_service_bound_banner">LSPosed 动态服务已连接，勾选应用将自动申请作用域授权</string>
-    <string name="scope_service_unbound_banner">LSPosed 动态服务未就绪，勾选后请在 LSPosed 管理器中确认作用域并重启应用</string>
-    <string name="scope_system_tag">系统</string>
-    <string name="onboarding_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="scope_service_unbound_banner">LSPosed 未连接。在管理器确认作用范围后重启目标应用。</string>
     <string name="onboarding_perm_title">权限检查</string>
-    <string name="onboarding_perm_missing">还有 %1$d 项待授权，可选项可稍后处理</string>
-    <string name="onboarding_perm_ready">全部就绪</string>
     <string name="onboarding_tag_required">必需</string>
     <string name="onboarding_tag_optional">可选</string>
     <string name="onboarding_checking">检测中…</string>
@@ -507,18 +451,16 @@
     <string name="settings_background_image">自选图片</string>
     <string name="settings_background_wallpaper">手机壁纸</string>
     <string name="settings_background_image_row">背景图片</string>
-    <string name="settings_background_image_hint">从相册选择一张图片作为背景</string>
     <string name="settings_background_pick">更换图片</string>
     <string name="settings_background_import_failed">背景图片导入失败</string>
     <string name="settings_background_wallpaper_row">跟随手机壁纸</string>
-    <string name="settings_background_wallpaper_ok">已读取壁纸，换壁纸后回到璃麦自动更新</string>
+    <string name="settings_background_wallpaper_ok">已加载</string>
     <string name="settings_background_wallpaper_colors">读不到壁纸图片（动态壁纸或未授予 Root），已改用壁纸主色</string>
     <string name="settings_background_wallpaper_failed">无法读取壁纸，已回退默认背景</string>
     <string name="settings_background_wallpaper_loading">正在读取壁纸…</string>
     <string name="settings_background_refresh">重新读取</string>
     <string name="settings_background_blur">卡片模糊</string>
     <string name="settings_background_dim">卡片遮罩</string>
-    <string name="settings_background_dim_hint">卡片底色的深浅：越高文字越清晰，越低越通透</string>
     <string name="settings_floating_panel_size">展开面板大小</string>
     <string name="settings_floating_panel_size_hint">展开悬浮窗后拖动面板右边缘、下边缘或右下角调整，双击右下角恢复默认</string>
     <string name="settings_floating_panel_size_custom">已自定义：宽 %1$s · 高 %2$s</string>
@@ -527,17 +469,13 @@
     <string name="float_pause">暂停</string>
     <string name="float_play_resume">播放 / 继续</string>
     <string name="ai_tts_section_fish">Fish Audio</string>
-    <string name="ai_tts_fish_hint">API Key 填 Fish Audio 的密钥；模型可选 s2.1-pro-free（免费）/ s2.1-pro / s2-pro / s1；音色填 Fish 声音 ID（网址 /m/ 后那串，留空使用 Fish 默认音色）。</string>
-    <string name="ai_tts_fish_auto_tag">自动标签</string>
-    <string name="ai_tts_fish_auto_tag_hint">合成前用 LLM 自动插入 Fish 内置情绪 / 音效标签（如 [breathy]、[laughing]、[pause]），让语音更像真人</string>
-    <string name="ai_tts_fish_humanize">口语化改写</string>
-    <string name="ai_tts_fish_humanize_hint">开启后会把措辞改得更口语（加语气词、停顿）；关闭则一字不改，只加标签</string>
+    <string name="ai_tts_fish_auto_tag">自动添加语气标记</string>
+    <string name="ai_tts_fish_humanize">改写为口语</string>
     <string name="ai_tts_llm_endpoint">LLM 接口地址</string>
     <string name="ai_tts_llm_api_key">LLM API Key</string>
     <string name="ai_tts_llm_model">LLM 模型</string>
     <string name="ai_tts_fish_voices">音色预设</string>
     <string name="ai_tts_fish_voices_placeholder">名称:声音ID, 名称:声音ID</string>
-    <string name="ai_tts_fish_voices_hint">可选。逗号分隔的「名称:声音ID」，也可以用下方「我的声音」/ 搜索直接选取添加。会在悬浮窗文字转语音页显示为快捷切换按钮，选中后写入「音色」。</string>
     <string name="float_tts_voice">音色</string>
     <string name="float_tts_voice_custom">自定义</string>
     <string name="float_tts_enhance">优化文本（自动标签）</string>
@@ -554,7 +492,7 @@
     <string name="tts_step_failed">失败：%1$s</string>
     <string name="tts_step_timeout">超过 %1$d 秒未完成，已超时</string>
     <string name="ai_tts_fish_need_key">请先填写 Fish API Key</string>
-    <string name="ai_tts_fish_voice_search_hint">搜索 Fish 声音（留空 = 我的声音）</string>
+    <string name="ai_tts_fish_voice_search_hint">搜索音色</string>
     <string name="ai_tts_fish_my_voices">我的声音</string>
     <string name="ai_tts_fish_search">搜索</string>
     <string name="ai_tts_fish_fetching">加载中…</string>
@@ -564,4 +502,8 @@
     <string name="float_live_start">开始实时</string>
     <string name="float_live_stop">停止</string>
     <string name="float_hide_controls">收起设置</string>
+    <string name="home_virtual_mic">虚拟麦克风</string>
+    <string name="common_clear_search">清除搜索</string>
+    <string name="library_clip_options">音频选项</string>
+    <string name="onboarding_granted">已授权</string>
 </resources>

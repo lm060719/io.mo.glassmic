@@ -7,7 +7,6 @@
     <string name="backend_lsposed">LSPosed (default)</string>
     <string name="backend_audio_policy">AudioPolicy (Root, experimental)</string>
     <string name="backend_switch_hint">Turn off the main switch before changing methods.</string>
-    <string name="backend_policy_hint">Requires Root permission. Select exactly one regular app in Scope. Audio starts streaming when you play, without waiting for recording; open the target microphone first. Some systems or active recordings may require reopening the microphone to change routes.</string>
     <string name="backend_idle">Inactive (off or using the real microphone)</string>
     <string name="backend_starting">Requesting Root and starting injection</string>
     <string name="backend_active">Audio route registered</string>
@@ -15,18 +14,15 @@
     <string name="backend_failed">Injection failed; no fallback backend is active</string>
     <string name="backend_retry">Retry injection</string>
     <string name="backend_scope_error">Select at least one AudioPolicy target app in Scope, or turn on All apps.</string>
-    <string name="backend_scope_hint">AudioPolicy mode: select several apps, or turn on All apps. This selection is saved separately from LSPosed and requires no LSPosed scope request. Injection restarts briefly when targets change.</string>
     <string name="backend_target_error">System apps, launchers, keyboards and GlassMic are not supported.</string>
     <string name="backend_shared_uid_error">The target shares a UID with other apps; select every app on that UID.</string>
     <string name="backend_targets_active">%1$d apps</string>
     <string name="backend_targets_skipped">, skipped %1$d unsupported apps</string>
     <string name="backend_no_eligible_apps">No eligible apps: targets must be non-system apps that declare the record audio permission.</string>
     <string name="scope_audio_policy_all_apps">All apps</string>
-    <string name="scope_audio_policy_all_apps_hint">Applies to every third-party app that declares the record audio permission, except system apps, launchers, keyboards and GlassMic. Newly installed apps are included automatically.</string>
     <string name="scope_all_apps_selected">All apps</string>
     <string name="backend_root_error">The Root helper exited before becoming ready. Check Root access and system support.</string>
     <string name="backend_start_timeout">Root authorization or audio route registration timed out. Check permission and retry.</string>
-    <string name="backend_status_hint">AudioPolicy mode: check the route status below</string>
     <!-- App basics -->
     <string name="app_name">GlassMic</string>
     <string name="xposed_description">GlassMic - Virtual Microphone Testing Module</string>
@@ -53,21 +49,14 @@
     <string name="perm_root_title">Root Access</string>
     <string name="perm_root_hint">Grant GlassMic root access in your Magisk / KernelSU manager.</string>
     <string name="perm_notif_title">Notification Permission</string>
-    <string name="perm_notif_hint">A persistent notification is required while the virtual microphone is on. Core functionality is unavailable if notifications are disabled.</string>
     <string name="perm_overlay_title">Overlay Permission</string>
-    <string name="perm_overlay_hint">Used to show the floating control window. Falls back to notification + main screen controls if not granted.</string>
     <string name="perm_file_title">Audio File Access</string>
-    <string name="perm_file_hint">Used to import and read the local audio files you select.</string>
     <string name="perm_fgs_title">Foreground Service</string>
-    <string name="perm_fgs_hint">Used to keep the service running and show the persistent notification.</string>
-    <string name="perm_safemode_title">Safe Mode Status</string>
-    <string name="perm_safemode_hint">Detects whether the last session exited abnormally.</string>
 
     <!-- Status -->
     <string name="status_running">GlassMic is running</string>
     <string name="status_off">GlassMic is off</string>
     <string name="status_using_real">Currently using the real microphone</string>
-    <string name="status_using_virtual">Virtual microphone in use</string>
 
     <!-- Quick Settings tile -->
     <string name="tile_label">GlassMic</string>
@@ -82,21 +71,16 @@
     <string name="home_field_scope">Scope</string>
     <string name="home_field_floating">Floating Window</string>
     <string name="home_field_hook">Xposed Hook</string>
-    <string name="home_field_intercept">Intercept Stats</string>
     <string name="hook_status_never">Not detected (make sure the module is enabled and the device has been rebooted)</string>
     <string name="hook_status_active">Active</string>
     <string name="hook_status_stale">Loaded (no recent recording events)</string>
-    <string name="intercept_none">No AudioRecord calls intercepted yet</string>
     <string name="intercept_summary">Intercepted %1$d times / %2$s</string>
     <string name="source_real_mic">Real Microphone</string>
     <string name="source_silence">Silence</string>
     <string name="source_tts">Text-to-Speech</string>
     <string name="source_live">Live: %1$s</string>
     <string name="live_title">📡 Live App Audio (experimental)</string>
-    <string name="live_hint">Feeds what another app is playing into the virtual mic in real time. The app keeps playing on this device. Requires root.</string>
     <string name="live_pick_app">Choose source app</string>
-    <string name="live_pick_meta">Pick the app whose audio to capture (e.g. a music or video player)</string>
-    <string name="live_change">Change</string>
     <string name="live_start">Start live input</string>
     <string name="live_stop">Stop (back to real mic)</string>
     <string name="live_status_active">Live</string>
@@ -111,7 +95,6 @@
 
     <!-- Safe mode -->
     <string name="safe_mode_title">GlassMic has entered Safe Mode</string>
-    <string name="safe_mode_subtitle">Virtual microphone functionality has been stopped</string>
     <string name="safe_mode_exit">Exit Safe Mode</string>
     <string name="safe_mode_export_diag">Export Diagnostic Bundle</string>
     <string name="safe_mode_exit_confirm">After exiting Safe Mode, you can turn GlassMic back on. If the issue recurs, please export a diagnostic bundle and report it.</string>
@@ -145,9 +128,7 @@
     <string name="library_title">Audio Library</string>
     <string name="library_folder_add">Link folder</string>
     <string name="library_folder_choose">Choose folder</string>
-    <string name="library_folder_description">Choose a local folder to discover and play audio directly, without copying files. It refreshes when you open the library, or you can refresh manually.</string>
     <string name="library_folder_recursive">Include subfolders</string>
-    <string name="library_folder_hint">Linked folder · Plays original files</string>
     <string name="library_folder_refresh">Refresh folders</string>
     <string name="library_folder_scanning">Scanning linked folders…</string>
     <string name="library_folder_empty">No audio available. Add audio to the folder and refresh, or restore removed clips from Manage group.</string>
@@ -181,7 +162,6 @@
     <string name="library_delete_clip_confirm">Delete this audio?</string>
     <string name="library_cancel">Cancel</string>
     <string name="library_confirm">Confirm</string>
-    <string name="library_current_marker">Current Source</string>
     <string name="library_import_failed">Import failed</string>
 
     <!-- Settings -->
@@ -195,36 +175,30 @@
     <string name="settings_language_follow">Follow System</string>
     <string name="settings_language_zh">简体中文</string>
     <string name="settings_language_en">English</string>
-    <string name="settings_glass_effect">Transparent cards</string>
-    <string name="settings_glass_effect_hint">Turn off for solid cards and no background glow; saves power</string>
+    <string name="settings_glass_effect">Translucent cards</string>
     <string name="settings_reduce_motion">Reduce Motion</string>
 
     <string name="settings_section_tile">Quick Settings Tile</string>
     <string name="settings_tile_add">Add to Quick Settings</string>
-    <string name="settings_tile_add_hint">Add the GlassMic toggle tile to the system quick settings panel</string>
     <string name="settings_tile_added">Tile added</string>
 
     <string name="settings_section_floating">Floating Window</string>
     <string name="settings_floating_enabled">Allow Floating Window</string>
-    <string name="settings_floating_enabled_hint">Only shows once the main switch is on</string>
     <string name="settings_floating_opacity">Opacity</string>
     <string name="settings_floating_size">Floating Ball Size</string>
     <string name="settings_floating_size_small">Small</string>
     <string name="settings_floating_size_standard">Standard</string>
     <string name="settings_floating_size_large">Large</string>
     <string name="settings_floating_icon">Floating Ball Icon</string>
-    <string name="settings_floating_icon_hint">Customize the floating ball icon; leave empty to use the default</string>
     <string name="settings_floating_icon_pick">Choose Image</string>
     <string name="settings_floating_icon_reset">Reset to Default</string>
     <string name="settings_floating_icon_error">Icon import failed</string>
-    <string name="settings_waveform_enabled">Live Waveform Display</string>
-    <string name="settings_waveform_enabled_hint">Shows a separate live waveform floating window when enabled</string>
+    <string name="settings_waveform_enabled">Floating waveform</string>
     <string name="settings_waveform_opacity">Waveform Opacity</string>
     <string name="settings_volume_shortcut">Volume Key Shortcuts</string>
     <string name="settings_volume_shortcut_hint">While the floating window is open, double-press Volume Up to play and Volume Down to pause. Requires "Android System" in the LSPosed scope and a reboot;</string>
 
-    <string name="settings_section_policy">Default Playback Policy</string>
-    <string name="settings_policy_hint">Used when a clip group has no policy of its own</string>
+    <string name="settings_section_policy">Default playback policy</string>
 
     <string name="settings_section_hook">Xposed Hook Status</string>
     <string name="settings_hook_refresh">Refresh</string>
@@ -242,7 +216,7 @@
     <string name="settings_clear_log">Clear In-Memory Log</string>
     <string name="diag_tap_export">Export Playback Capture (WAV)</string>
     <string name="diag_tap_clear">Clear Playback Capture</string>
-    <string name="diag_tap_hint">At Debug level, GlassMic records the exact audio it hands to the target app (injected audio only, never the real microphone) so you can tell whether gaps come from GlassMic or from the app itself. Captures are not included in the diagnostic bundle and are exported separately.</string>
+    <string name="diag_tap_hint">Debug captures injected audio only. Export captures separately from the diagnostic bundle.</string>
     <string name="settings_pipeline_probe">Test Audio Pipeline (Local)</string>
     <string name="settings_pipeline_probe_hint">Opens the PCM channel locally for 1 second to check whether the app-side pipeline works</string>
     <string name="settings_section_intercept">Intercept Stats</string>
@@ -297,30 +271,25 @@
     <string name="diag_probe_run">Run Pipeline Probe</string>
     <string name="diag_probe_audition">Audition Probed Audio</string>
     <string name="diag_probe_audition_stop">Stop Audition</string>
-    <string name="diag_probe_hint">Pulls audio directly from the local PCM pipeline and plays it back to verify whether decoding and streaming pipelines work properly.</string>
     <string name="diag_section_decisions">Recent Decision Trace</string>
     <string name="diag_decisions_empty">No intercept requests recorded yet (logged when target apps attempt to record audio)</string>
-    <string name="diag_decisions_hint">Keeps per-package decision changes and merges repeated queries. Decisions may come from recording or background queries; check interception statistics for actual replacement.</string>
     <string name="diag_section_logs">Log Management &amp; Diagnostics</string>
     <string name="diag_exporting">Packaging diagnostic bundle…</string>
 
     <string name="settings_section_compat">Compatibility</string>
     <string name="settings_visibility_compat">Strict ROM Compatibility Mode</string>
-    <string name="settings_visibility_compat_hint">Enable this if the module has no effect. It will request root access and takes effect after rebooting once granted.</string>
+    <string name="settings_visibility_compat_hint">Requires Root access and a reboot.</string>
 
     <string name="settings_section_experimental">Experimental Features</string>
     <string name="settings_experimental_unlock">Unlock Experimental Features</string>
-    <string name="settings_experimental_unlock_hint">For local audio pipeline testing only</string>
     <string name="settings_exp_stress">Audio Stress Test</string>
     <string name="settings_exp_high_gain">High Gain</string>
     <string name="settings_exp_noise">Noise Environment Simulation</string>
     <string name="settings_exp_limiter">Output soft limiter</string>
-    <string name="settings_exp_limiter_hint">Smoothly compresses effect output peaks. Recommended. Format conversion safeguards remain active when off, but clipping may occur.</string>
+    <string name="settings_exp_limiter_hint">Turning this off may cause clipping.</string>
     <string name="settings_exp_reverb">Reverb</string>
-    <string name="settings_exp_reverb_hint">Adds spatial echo on top of the audio source</string>
     <string name="settings_exp_reverb_amount">Reverb Intensity</string>
     <string name="settings_exp_speed">Speed Change</string>
-    <string name="settings_exp_speed_hint">Changes the playback speed</string>
     <string name="settings_exp_speed_factor">Playback Speed</string>
 
     <string name="settings_section_about">About</string>
@@ -340,7 +309,7 @@
     <!-- AI Provider (TTS) settings page -->
     <string name="ai_tts_section_access">Access</string>
     <string name="ai_tts_enable">Enable AI TTS</string>
-    <string name="ai_tts_protocol">Protocol</string>
+    <string name="ai_tts_protocol">Provider</string>
     <string name="ai_tts_provider_openai">OpenAI (/audio/speech)</string>
     <string name="ai_tts_provider_gemini">Google Gemini (generateContent)</string>
     <string name="ai_tts_provider_mimo">Xiaomi MiMo (chat/completions)</string>
@@ -350,18 +319,14 @@
     <string name="ai_tts_model_hint">Custom model (leave empty for the default)</string>
     <string name="ai_tts_fetch_models">Fetch Models</string>
     <string name="ai_tts_fetching_models">Fetching…</string>
-    <string name="ai_tts_models_count">%1$d total — tap to reselect</string>
+    <string name="ai_tts_choose_model">Choose model</string>
     <string name="ai_tts_section_voice">Voice</string>
     <string name="ai_tts_voice_hint">Voice (preset / OpenAI / Gemini)</string>
-    <string name="ai_tts_mimo_advanced">MiMo advanced: set the model to -voicedesign to customize a voice via text description (write it in the description box below); set it to -voiceclone to clone a voice (pick a ≤60s, ≤5MB reference sample).</string>
-    <string name="ai_tts_style_prompt_hint">Voice description / style (required for voicedesign, optional for preset)</string>
-    <string name="ai_tts_mimo_optimize_text_preview">Optimize preview text (optimize_text_preview)</string>
-    <string name="ai_tts_mimo_stream">Streaming response (stream)</string>
-    <string name="ai_tts_mimo_stream_hint">Receive PCM16 audio in chunks. Play it once generation finishes.</string>
-    <string name="ai_tts_mimo_optimize_text_preview_hint">Allow AI to preprocess/rewrite input text in voicedesign mode</string>
-    <string name="ai_tts_clone_sample">Reference Audio (voiceclone)</string>
-    <string name="ai_tts_clone_sample_selected">Sample selected (≤60s / ≤5MB)</string>
-    <string name="ai_tts_clone_sample_none">Not selected — voice cloning needs a reference audio sample first</string>
+    <string name="ai_tts_style_prompt_hint">Voice description (required for voicedesign)</string>
+    <string name="ai_tts_mimo_optimize_text_preview">Rewrite preview text (voicedesign)</string>
+    <string name="ai_tts_mimo_stream">Stream generation</string>
+    <string name="ai_tts_clone_sample">Clone sample (up to 60 s / 5 MB)</string>
+    <string name="ai_tts_clone_sample_selected">Selected</string>
     <string name="ai_tts_clear">Clear</string>
     <string name="ai_tts_choose_audio">Choose Audio</string>
     <string name="ai_tts_format_hint">Response format (OpenAI: wav / pcm)</string>
@@ -399,7 +364,7 @@
     <string name="float_tab_library">Library</string>
     <string name="float_current">Current</string>
     <string name="float_settings">Settings</string>
-    <string name="float_tts_input_hint">Enter text to synthesize, generate before playing</string>
+    <string name="float_tts_input_hint">Text to speak</string>
     <string name="float_tts_generating">Generating…</string>
     <string name="float_tts_generate">Generate</string>
     <string name="float_tts_play">Play</string>
@@ -407,7 +372,6 @@
     <string name="float_tts_settings_title">Text-to-Speech Settings</string>
     <string name="float_tts_progress_bar">Playback Progress Bar</string>
     <string name="float_tts_delay">Delayed Playback</string>
-    <string name="float_tts_delay_hint">Wait before speaking, so you can switch to the target app</string>
     <string name="float_tts_delay_off">Off</string>
     <string name="float_tts_delay_seconds">%1$ss</string>
     <string name="float_tts_delay_custom">Custom</string>
@@ -421,15 +385,13 @@
 
     <!-- Settings → Live Audio Monitor -->
     <string name="settings_section_audio_monitor">Live Audio Monitor</string>
-    <string name="settings_audio_monitor_enabled">Enable Live Audio Monitor</string>
-    <string name="settings_audio_monitor_enabled_hint">Simultaneously plays replaced audio through headphones/speakers while virtual mic is streaming</string>
+    <string name="settings_audio_monitor_enabled">Monitor virtual mic audio</string>
     <string name="settings_audio_monitor_volume">Monitor Volume</string>
     <string name="settings_output_gain">Injected volume</string>
     <string name="float_volume">Injected volume</string>
 
     <string name="settings_band_title">Audio frequency range</string>
     <string name="settings_band_enabled">Enable frequency filter</string>
-    <string name="settings_band_hint">Applies globally to files and TTS. Changes the tone; may not prevent suppression by the receiving app.</string>
     <string name="settings_band_preset">Preset</string>
     <string name="settings_band_original">Original (filter off)</string>
     <string name="settings_band_wide">Wide voice · 100–8000 Hz</string>
@@ -439,30 +401,18 @@
     <string name="settings_band_high">Highest retained frequency</string>
     <string name="settings_band_invalid">Enter whole numbers from 20 to 20000 Hz. The lower frequency must be less than the upper frequency.</string>
     <string name="settings_band_apply">Apply entered frequencies</string>
-    <string name="settings_band_preview_hint">Release a slider to apply, or apply typed values with the button. Enable audio monitoring to compare the tone. A lower receiving sample rate also reduces the available bandwidth.</string>
 
     <!-- 重设计（玻璃 UI） -->
     <string name="tab_mic">Mic</string>
     <string name="tab_library">Library</string>
     <string name="tab_settings">Settings</string>
     <string name="home_brand">GlassMic</string>
-    <string name="home_toggle_master">Toggle virtual microphone</string>
-    <string name="status_using_real_tap">Using the real microphone · tap to enable</string>
     <string name="home_paused">Paused</string>
     <string name="hook_pill_active">Active</string>
     <string name="hook_pill_stale">Loaded</string>
     <string name="hook_pill_never">Not detected</string>
     <string name="home_floating_ball">Floating ball</string>
-    <string name="home_on">On</string>
-    <string name="home_off">Off</string>
-    <string name="home_floating_hint_off">Shown after the main switch is on</string>
-    <string name="home_floating_hint_on">Tap the ball to open the panel</string>
-    <string name="home_floating_hint_idle">Control playback from other apps</string>
-    <string name="home_intercept_value">%1$s reads · %2$s</string>
-    <string name="home_intercept_last">Last %1$s</string>
     <string name="policy_real_short">Real mic</string>
-    <string name="library_count">%1$d groups · %2$d clips</string>
-    <string name="library_policy_prefix">Playback · %1$s</string>
     <string name="library_manage_group">Manage group</string>
     <string name="library_set_current">Set as current source</string>
     <string name="library_set_current_done">Current source: %1$s</string>
@@ -471,7 +421,6 @@
     <string name="settings_section_audio">Audio</string>
     <string name="settings_section_diag_about">Diagnostics &amp; about</string>
     <string name="settings_export_failed">Export failed</string>
-    <string name="ai_tts_provider_mimo_name">Xiaomi MiMo</string>
     <string name="ai_tts_endpoint_placeholder">Leave empty for official default</string>
     <string name="ai_tts_model">Model</string>
     <string name="ai_tts_voice">Voice</string>
@@ -481,13 +430,8 @@
     <string name="ai_tts_section_mimo">MiMo advanced</string>
     <string name="ai_tts_regenerate">Regenerate</string>
     <string name="safe_mode_exit_confirm_button">Exit</string>
-    <string name="scope_service_bound_banner">LSPosed service connected — checking an app requests its scope automatically</string>
-    <string name="scope_service_unbound_banner">LSPosed service not bound — confirm scope in LSPosed Manager after checking, then restart the app</string>
-    <string name="scope_system_tag">system</string>
-    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="scope_service_unbound_banner">LSPosed disconnected. Confirm scope in LSPosed Manager, then restart the target app.</string>
     <string name="onboarding_perm_title">Permissions</string>
-    <string name="onboarding_perm_missing">%1$d item(s) pending; optional ones can wait</string>
-    <string name="onboarding_perm_ready">All set</string>
     <string name="onboarding_tag_required">Required</string>
     <string name="onboarding_tag_optional">Optional</string>
     <string name="onboarding_checking">Checking…</string>
@@ -507,18 +451,16 @@
     <string name="settings_background_image">Custom image</string>
     <string name="settings_background_wallpaper">Wallpaper</string>
     <string name="settings_background_image_row">Background image</string>
-    <string name="settings_background_image_hint">Pick a photo from your gallery</string>
     <string name="settings_background_pick">Change</string>
     <string name="settings_background_import_failed">Failed to import the image</string>
     <string name="settings_background_wallpaper_row">Follow phone wallpaper</string>
-    <string name="settings_background_wallpaper_ok">Wallpaper loaded; updates when you return after changing it</string>
+    <string name="settings_background_wallpaper_ok">Loaded</string>
     <string name="settings_background_wallpaper_colors">Cannot read the wallpaper image (live wallpaper or no root); using its colors</string>
     <string name="settings_background_wallpaper_failed">Cannot read the wallpaper; using the default background</string>
     <string name="settings_background_wallpaper_loading">Reading wallpaper…</string>
     <string name="settings_background_refresh">Reload</string>
     <string name="settings_background_blur">Card blur</string>
     <string name="settings_background_dim">Card tint</string>
-    <string name="settings_background_dim_hint">How solid the card backing is: higher is more legible, lower more see-through</string>
     <string name="settings_floating_panel_size">Expanded panel size</string>
     <string name="settings_floating_panel_size_hint">Drag the right edge, bottom edge or corner of the panel to resize; double-tap the corner to reset</string>
     <string name="settings_floating_panel_size_custom">Custom: width %1$s · height %2$s</string>
@@ -527,17 +469,13 @@
     <string name="float_pause">Pause</string>
     <string name="float_play_resume">Play / resume</string>
     <string name="ai_tts_section_fish">Fish Audio</string>
-    <string name="ai_tts_fish_hint">API Key: your Fish Audio key. Model: s2.1-pro-free (free) / s2.1-pro / s2-pro / s1. Voice: a Fish voice ID (the code after /m/ in the voice URL; empty = Fish\'s default voice).</string>
-    <string name="ai_tts_fish_auto_tag">Auto tags</string>
-    <string name="ai_tts_fish_auto_tag_hint">Before synthesis, an LLM inserts Fish\'s built-in emotion / effect tags (e.g. [breathy], [laughing], [pause]) so the voice sounds human</string>
-    <string name="ai_tts_fish_humanize">Humanize wording</string>
-    <string name="ai_tts_fish_humanize_hint">On: rewrites the text to sound more casual (fillers, hesitations). Off: keeps your exact words and only adds tags</string>
+    <string name="ai_tts_fish_auto_tag">Add delivery tags</string>
+    <string name="ai_tts_fish_humanize">Rewrite in a conversational style</string>
     <string name="ai_tts_llm_endpoint">LLM endpoint</string>
     <string name="ai_tts_llm_api_key">LLM API key</string>
     <string name="ai_tts_llm_model">LLM model</string>
     <string name="ai_tts_fish_voices">Voice presets</string>
     <string name="ai_tts_fish_voices_placeholder">Name:voice ID, Name:voice ID</string>
-    <string name="ai_tts_fish_voices_hint">Optional. Comma-separated name:voice ID pairs, or pick from "My voices" / search below to add one. They show as quick-switch buttons in the floating window\'s TTS tab, and picking one fills the Voice field.</string>
     <string name="float_tts_voice">Voice</string>
     <string name="float_tts_voice_custom">Custom</string>
     <string name="float_tts_enhance">Enhance text (auto tags)</string>
@@ -554,7 +492,7 @@
     <string name="tts_step_failed">Failed: %1$s</string>
     <string name="tts_step_timeout">Timed out after %1$d s</string>
     <string name="ai_tts_fish_need_key">Enter your Fish API key first</string>
-    <string name="ai_tts_fish_voice_search_hint">Search Fish voices (empty = my voices)</string>
+    <string name="ai_tts_fish_voice_search_hint">Search voices</string>
     <string name="ai_tts_fish_my_voices">My voices</string>
     <string name="ai_tts_fish_search">Search</string>
     <string name="ai_tts_fish_fetching">Loading…</string>
@@ -564,4 +502,8 @@
     <string name="float_live_start">Go live</string>
     <string name="float_live_stop">Stop</string>
     <string name="float_hide_controls">Hide</string>
+    <string name="home_virtual_mic">Virtual microphone</string>
+    <string name="common_clear_search">Clear search</string>
+    <string name="library_clip_options">Audio options</string>
+    <string name="onboarding_granted">Granted</string>
 </resources>

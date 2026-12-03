@@ -2,13 +2,10 @@ package io.mo.glassmic.ui.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,11 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -45,14 +39,13 @@ import io.mo.glassmic.ui.common.BackHeader
 import io.mo.glassmic.ui.common.GlassCard
 import io.mo.glassmic.ui.common.GlassPage
 import io.mo.glassmic.ui.common.GlassTextField
-import io.mo.glassmic.ui.common.GlassToggle
+import io.mo.glassmic.ui.common.ToggleRow
 import io.mo.glassmic.ui.common.GroupCard
 import io.mo.glassmic.ui.common.LabeledField
 import io.mo.glassmic.ui.common.MonoFamily
 import io.mo.glassmic.ui.common.PrimaryButton
-import io.mo.glassmic.ui.common.RadioDot
 import io.mo.glassmic.ui.common.SectionLabel
-import io.mo.glassmic.ui.common.SettingRow
+import io.mo.glassmic.ui.common.StackedRow
 import io.mo.glassmic.ui.common.SoftButton
 import io.mo.glassmic.ui.common.glass
 
@@ -98,30 +91,20 @@ fun AiTtsSettingsScreen(
 
             item {
                 GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
-                    SettingRow(
-                        title = stringResource(R.string.ai_tts_enable),
-                        subtitle = if (ai.enabled) stringResource(R.string.ai_tts_nav_enabled, providerLabel(provider))
-                        else stringResource(R.string.ai_tts_nav_disabled),
-                        onClick = { vm.setEnabled(!ai.enabled) },
-                        verticalPadding = 8.dp
-                    ) {
-                        GlassToggle(ai.enabled, vm::setEnabled)
-                    }
+                    ToggleRow(stringResource(R.string.ai_tts_enable), checked = ai.enabled, onChange = vm::setEnabled)
                 }
             }
 
             if (ai.enabled) {
-                item { SectionLabel(stringResource(R.string.ai_tts_protocol)) }
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(
-                            Triple(TtsProvider.OPENAI, "OpenAI", "/audio/speech"),
-                            Triple(TtsProvider.GEMINI, "Google Gemini", "generateContent"),
-                            Triple(TtsProvider.MIMO, stringResource(R.string.ai_tts_provider_mimo_name), "chat/completions"),
-                            Triple(TtsProvider.FISH, "Fish Audio", "/v1/tts")
-                        ).forEach { (p, name, api) ->
-                            ProtocolCard(name, api, selected = provider == p) { vm.setProvider(p) }
-                        }
+                    GroupCard {
+                        DropdownPickerRow(
+                            title = stringResource(R.string.ai_tts_protocol),
+                            current = provider,
+                            options = listOf(TtsProvider.OPENAI, TtsProvider.GEMINI, TtsProvider.MIMO, TtsProvider.FISH)
+                                .map { providerLabel(it) to it },
+                            onSelect = vm::setProvider
+                        )
                     }
                 }
 
@@ -147,35 +130,29 @@ fun AiTtsSettingsScreen(
                 if (provider == TtsProvider.MIMO) {
                     item {
                         Section(stringResource(R.string.ai_tts_section_mimo)) {
-                            Text(
-                                stringResource(R.string.ai_tts_mimo_advanced),
-                                fontSize = 12.sp, lineHeight = 17.sp, color = t.ink3,
-                                modifier = Modifier.padding(vertical = 10.dp)
-                            )
                             TextFieldRow(stringResource(R.string.ai_tts_style_prompt_hint), ai.stylePrompt, null, vm::setStylePrompt, mono = false)
-                            SwitchRow(
-                                label = stringResource(R.string.ai_tts_mimo_stream),
-                                hint = stringResource(R.string.ai_tts_mimo_stream_hint),
+                            ToggleRow(
+                                title = stringResource(R.string.ai_tts_mimo_stream),
                                 checked = ai.mimoStream,
                                 onChange = vm::setMimoStream
                             )
                             val optimizePreview = if (ai.hasMimoOptimizeTextPreview()) ai.mimoOptimizeTextPreview else true
-                            SwitchRow(
-                                label = stringResource(R.string.ai_tts_mimo_optimize_text_preview),
-                                hint = stringResource(R.string.ai_tts_mimo_optimize_text_preview_hint),
+                            ToggleRow(
+                                title = stringResource(R.string.ai_tts_mimo_optimize_text_preview),
                                 checked = optimizePreview,
                                 onChange = vm::setMimoOptimizeTextPreview
                             )
                             val hasSample = ai.cloneSamplePath.isNotBlank()
-                            SettingRow(
+                            StackedRow(
                                 title = stringResource(R.string.ai_tts_clone_sample),
-                                subtitle = stringResource(if (hasSample) R.string.ai_tts_clone_sample_selected else R.string.ai_tts_clone_sample_none)
+                                value = if (hasSample) stringResource(R.string.ai_tts_clone_sample_selected) else null
                             ) {
-                                if (hasSample) {
-                                    SoftButton(stringResource(R.string.ai_tts_clear), { vm.setCloneSample(null) }, height = 32.dp)
-                                    Spacer(Modifier.width(6.dp))
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    SoftButton(stringResource(R.string.ai_tts_choose_audio), { sampleLauncher.launch(arrayOf("audio/*")) }, height = 48.dp)
+                                    if (hasSample) {
+                                        SoftButton(stringResource(R.string.ai_tts_clear), { vm.setCloneSample(null) }, height = 48.dp)
+                                    }
                                 }
-                                SoftButton(stringResource(R.string.ai_tts_choose_audio), { sampleLauncher.launch(arrayOf("audio/*")) }, height = 32.dp)
                             }
                         }
                     }
@@ -184,17 +161,7 @@ fun AiTtsSettingsScreen(
                 if (provider == TtsProvider.FISH) {
                     item {
                         Section(stringResource(R.string.ai_tts_section_fish)) {
-                            Text(
-                                stringResource(R.string.ai_tts_fish_hint),
-                                fontSize = 12.sp, lineHeight = 17.sp, color = t.ink3,
-                                modifier = Modifier.padding(vertical = 10.dp)
-                            )
                             TextFieldRow(stringResource(R.string.ai_tts_fish_voices), ai.fishVoices, stringResource(R.string.ai_tts_fish_voices_placeholder), vm::setFishVoices, mono = false)
-                            Text(
-                                stringResource(R.string.ai_tts_fish_voices_hint),
-                                fontSize = 12.sp, lineHeight = 17.sp, color = t.ink3,
-                                modifier = Modifier.padding(bottom = 6.dp)
-                            )
                             val fishVoiceResults by vm.fishVoiceResults.collectAsState()
                             FishVoicePicker(
                                 state = fishVoiceResults,
@@ -202,16 +169,14 @@ fun AiTtsSettingsScreen(
                                 onPick = vm::pickFishVoice,
                                 onDismiss = vm::dismissFishVoices
                             )
-                            SwitchRow(
-                                label = stringResource(R.string.ai_tts_fish_auto_tag),
-                                hint = stringResource(R.string.ai_tts_fish_auto_tag_hint),
+                            ToggleRow(
+                                title = stringResource(R.string.ai_tts_fish_auto_tag),
                                 checked = ai.fishAutoTag,
                                 onChange = vm::setFishAutoTag
                             )
                             if (ai.fishAutoTag) {
-                                SwitchRow(
-                                    label = stringResource(R.string.ai_tts_fish_humanize),
-                                    hint = stringResource(R.string.ai_tts_fish_humanize_hint),
+                                ToggleRow(
+                                    title = stringResource(R.string.ai_tts_fish_humanize),
                                     checked = ai.fishHumanize,
                                     onChange = vm::setFishHumanize
                                 )
@@ -295,29 +260,6 @@ fun AiTtsSettingsScreen(
     }
 }
 
-@Composable
-private fun ProtocolCard(name: String, api: String, selected: Boolean, onClick: () -> Unit) {
-    val t = glass
-    val shape = RoundedCornerShape(18.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(if (selected) SolidColor(t.primarySoft) else t.card)
-            .border(BorderStroke(1.5.dp, if (selected) t.primary else t.border), shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioDot(selected)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text(api, fontSize = 12.sp, color = t.ink3, fontFamily = MonoFamily)
-        }
-    }
-}
-
 /** 本地缓存输入，避免每个按键都触发 DataStore 回写后光标跳动。 */
 @Composable
 private fun TextFieldRow(label: String, initial: String, placeholder: String?, onCommit: (String) -> Unit, mono: Boolean = true) {
@@ -381,7 +323,7 @@ private fun ModelPicker(state: TtsModelsState, onFetch: () -> Unit, onPick: (Str
         SoftButton(
             when {
                 loading -> stringResource(R.string.ai_tts_fetching_models)
-                state is TtsModelsState.Loaded -> stringResource(R.string.ai_tts_models_count, state.models.size)
+                state is TtsModelsState.Loaded && state.models.isNotEmpty() -> stringResource(R.string.ai_tts_choose_model)
                 else -> stringResource(R.string.ai_tts_fetch_models)
             },
             onClick = { if (state is TtsModelsState.Loaded && state.models.isNotEmpty()) open = true else onFetch() },

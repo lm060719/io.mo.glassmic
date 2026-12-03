@@ -1,5 +1,7 @@
 package io.mo.glassmic.ui.common
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -162,14 +164,14 @@ fun LabeledField(
 ) {
     val t = glass
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, fontSize = 12.sp, color = t.ink3)
+        Text(label, fontSize = 12.sp, color = t.ink2)
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
             textStyle = TextStyle(fontSize = 14.sp, color = t.ink, fontFamily = if (mono) MonoFamily else null),
             cursorBrush = SolidColor(t.primary),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             decorationBox = { inner ->
                 Box {
                     if (value.isEmpty() && placeholder != null) {

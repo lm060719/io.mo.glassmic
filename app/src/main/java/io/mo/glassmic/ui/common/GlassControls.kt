@@ -1,5 +1,9 @@
 package io.mo.glassmic.ui.common
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -19,7 +23,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -106,9 +109,22 @@ import io.mo.glassmic.ui.theme.LocalReduceMotion
  */
 @Composable
 fun GlassToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true) {
+    val source = remember { MutableInteractionSource() }
+    GlassToggleTrack(checked, enabled, source, Modifier.toggleable(
+        value = checked, enabled = enabled, role = Role.Switch,
+        interactionSource = source, indication = null, onValueChange = onCheckedChange
+    ).padding(vertical = 10.dp))
+}
+
+@Composable
+internal fun GlassToggleTrack(
+    checked: Boolean,
+    enabled: Boolean,
+    source: MutableInteractionSource,
+    modifier: Modifier = Modifier
+) {
     val t = glass
     val animate = liquidEnabled()
-    val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val thumbW by animateDpAsState(
         if (pressed && enabled && animate) 32.dp else 24.dp,
@@ -124,12 +140,10 @@ fun GlassToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit, enabled: B
         if (animate) tween(220) else snap(), label = "toggleTrack"
     )
     Box(
-        modifier = Modifier
-            .padding(vertical = 8.dp)
+        modifier = modifier
             .size(48.dp, 28.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(track)
-            .clickable(interactionSource = source, indication = null, enabled = enabled) { onCheckedChange(!checked) }
     ) {
         Box(
             Modifier
@@ -179,7 +193,7 @@ fun <T> Segmented(
                 .clip(shape)
                 .background(t.segOn)
         )
-        Row(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().selectableGroup()) {
             options.forEachIndexed { i, (value, label) ->
                 val on = i == index
                 Box(
@@ -187,7 +201,7 @@ fun <T> Segmented(
                         .weight(1f)
                         .height(height)
                         .clip(shape)
-                        .clickable(enabled = enabled) { onSelect(value) },
+                        .selectable(selected = on, enabled = enabled, role = Role.Tab) { onSelect(value) },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

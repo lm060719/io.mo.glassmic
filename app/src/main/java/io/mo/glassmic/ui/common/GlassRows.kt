@@ -1,5 +1,12 @@
 package io.mo.glassmic.ui.common
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import io.mo.glassmic.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -106,8 +113,8 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         fontSize = 13.sp,
-        color = glass.ink3,
-        modifier = modifier.padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 0.dp)
+        color = glass.ink2,
+        modifier = modifier.semantics { heading() }.padding(start = 6.dp, end = 6.dp, top = 10.dp)
     )
 }
 
@@ -122,7 +129,7 @@ fun LargeTitle(text: String, modifier: Modifier = Modifier, trailing: @Composabl
             fontSize = 30.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = (-0.6).sp,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).semantics { heading() }
         )
         trailing()
     }
@@ -140,7 +147,7 @@ fun BackHeader(
         modifier = modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBackIos, null, onBack, iconOffset = 3.dp)
+        GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.common_back), onBack, iconOffset = 3.dp)
         Spacer(Modifier.width(10.dp))
         Text(
             title,
@@ -148,7 +155,7 @@ fun BackHeader(
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).semantics { heading() }
         )
         trailing()
     }
@@ -191,13 +198,15 @@ fun SettingRow(
     chevron: Boolean = false,
     titleColor: Color = Color.Unspecified,
     verticalPadding: Dp = 12.dp,
+    modifier: Modifier = Modifier,
     trailing: @Composable RowScope.() -> Unit = {}
 ) {
     val t = glass
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else Modifier)
+            .heightIn(min = 48.dp)
             .alpha(if (enabled) 1f else 0.45f)
             .padding(vertical = verticalPadding),
         verticalAlignment = Alignment.CenterVertically
@@ -205,7 +214,7 @@ fun SettingRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, fontSize = 15.sp, color = if (titleColor == Color.Unspecified) t.ink else titleColor)
             if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, fontSize = 12.sp, lineHeight = 17.sp, color = t.ink3)
+                Text(subtitle, fontSize = 12.sp, lineHeight = 17.sp, color = t.ink2)
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -227,33 +236,33 @@ fun ToggleRow(
     enabled: Boolean = true,
     onChange: (Boolean) -> Unit
 ) {
+    val source = remember { MutableInteractionSource() }
     SettingRow(
         title = title,
         subtitle = subtitle,
-        onClick = { onChange(!checked) },
         enabled = enabled,
-        verticalPadding = 8.dp
+        verticalPadding = 8.dp,
+        modifier = Modifier.toggleable(
+            value = checked, enabled = enabled, role = Role.Switch,
+            interactionSource = source, indication = null, onValueChange = onChange
+        )
     ) {
-        GlassToggle(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        GlassToggleTrack(checked, enabled, source)
     }
 }
 
-/** 竖排：标题(+说明) 在上，自定义控件（分段 / 滑块）在下。 */
+/** 竖排：标题和当前值在上，自定义控件在下。 */
 @Composable
 fun StackedRow(
     title: String,
-    subtitle: String? = null,
     value: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val t = glass
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontSize = 15.sp)
-                if (!subtitle.isNullOrBlank()) Text(subtitle, fontSize = 12.sp, lineHeight = 17.sp, color = t.ink3)
-            }
-            if (value != null) Text(value, fontSize = 13.sp, color = t.ink3, fontFamily = MonoFamily)
+            Text(title, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            if (value != null) Text(value, fontSize = 13.sp, color = t.ink2, fontFamily = MonoFamily)
         }
         content()
     }

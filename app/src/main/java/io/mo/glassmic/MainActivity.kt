@@ -1,5 +1,9 @@
 package io.mo.glassmic
 
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -346,13 +350,14 @@ private fun GlassTabBar(position: Float, onSelect: (Int) -> Unit, modifier: Modi
                 .clip(RoundedCornerShape(26.dp))
                 .background(t.primarySoft)
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(gap)) {
             TABS.forEachIndexed { i, tab ->
                 val on = i == index
                 val color = if (on) t.primaryInk else t.ink2
                 Column(
                     modifier = Modifier
-                        .liquidClickable(pressed = 0.9f) { if (!on) onSelect(i) }
+                        .semantics { selected = on }
+                        .liquidClickable(pressed = 0.9f, role = Role.Tab) { if (!on) onSelect(i) }
                         .size(slot, 52.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center

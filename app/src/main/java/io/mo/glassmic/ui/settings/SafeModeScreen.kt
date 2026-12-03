@@ -109,7 +109,6 @@ fun SafeModeScreen(
                     stringResource(R.string.safe_mode_title),
                     fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 35.sp, letterSpacing = (-0.5).sp
                 )
-                Text(stringResource(R.string.safe_mode_subtitle), fontSize = 16.sp, fontWeight = FontWeight.Medium, color = t.err)
             }
             GlassCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(18.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -125,11 +124,6 @@ fun SafeModeScreen(
                     }
                 }
             }
-            Text(
-                stringResource(R.string.safe_mode_exit_confirm),
-                fontSize = 14.sp, lineHeight = 22.sp, color = t.ink2,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
             Spacer(Modifier.weight(1f))
             OutlineGlassButton(
                 text = stringResource(R.string.safe_mode_export_diag),

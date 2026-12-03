@@ -153,10 +153,6 @@ class LibraryViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, LibraryUiState())
 
-    /** 全部片段数，标题右侧的统计用。 */
-    val totalClips: StateFlow<Int> = audioDao.observeAllClips().map { it.size }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
-
     /** 一次性提示（设为当前音源成功等），与错误分开。 */
     private val _notice = MutableStateFlow<String?>(null)
     val notice: StateFlow<String?> = _notice.asStateFlow()

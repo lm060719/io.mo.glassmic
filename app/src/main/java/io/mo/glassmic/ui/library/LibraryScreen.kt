@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
@@ -54,6 +56,9 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,6 +76,7 @@ import io.mo.glassmic.ui.common.GlassCard
 import io.mo.glassmic.ui.common.GlassPage
 import io.mo.glassmic.ui.common.GlassSheet
 import io.mo.glassmic.ui.common.GlassTextField
+import io.mo.glassmic.ui.common.LargeTitle
 import io.mo.glassmic.ui.common.MonoFamily
 import io.mo.glassmic.ui.common.PrimaryButton
 import io.mo.glassmic.ui.common.SheetAction
@@ -85,7 +91,6 @@ private val AUDIO_MIME_TYPES = arrayOf(
 @Composable
 fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
     val state by vm.state.collectAsState()
-    val totalClips by vm.totalClips.collectAsState()
     val notice by vm.notice.collectAsState()
     val refreshing by vm.refreshing.collectAsState()
     val folderErrors by vm.folderErrors.collectAsState()
@@ -148,20 +153,7 @@ fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 6.dp, bottom = 2.dp),
-                    verticalAlignment = Alignment.Bottom
-                ) {
-                    Text(
-                        stringResource(R.string.library_title),
-                        fontSize = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        stringResource(R.string.library_count, state.groups.size, totalClips),
-                        fontSize = 13.sp, color = t.ink3, modifier = Modifier.padding(bottom = 6.dp)
-                    )
-                }
+                LargeTitle(stringResource(R.string.library_title), Modifier.padding(horizontal = 18.dp))
             }
 
             item {
@@ -179,42 +171,40 @@ fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
             }
 
             item {
-                TextButton(
-                    onClick = { includeSubfolders = false; showLinkFolder = true },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
-                ) { Text(stringResource(R.string.library_folder_add)) }
-            }
-
-            if (selectedGroup != null) {
-                item {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(R.string.library_policy_prefix, policyLabel(selectedGroup.playbackPolicyOverride)),
-                            fontSize = 13.sp, color = t.ink3, modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            stringResource(R.string.library_manage_group),
-                            fontSize = 13.sp, color = t.primaryInk,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { editingGroup = selectedGroup }
-                                .padding(vertical = 8.dp, horizontal = 2.dp)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    if (selectedGroup != null && selectedGroup.folderUri == null) {
+                        PrimaryButton(
+                            text = stringResource(R.string.library_import),
+                            onClick = { importLauncher.launch(AUDIO_MIME_TYPES) },
+                            leading = Icons.Rounded.Add
                         )
                     }
-                }
-            }
-
-            if (selectedGroup?.folderUri != null) {
-                item {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.library_folder_hint), fontSize = 13.sp, color = t.ink3)
-                        folderErrors[selectedGroup.id]?.let { Text(it, fontSize = 13.sp, color = t.err) }
+                    if (selectedGroup?.folderUri != null) {
                         TextButton(enabled = !refreshing, onClick = vm::refreshFolders) {
                             Text(stringResource(R.string.library_folder_refresh))
                         }
                     }
+                    if (selectedGroup != null) {
+                        TextButton(onClick = { editingGroup = selectedGroup }) {
+                            Text(stringResource(R.string.library_manage_group))
+                        }
+                    }
+                    TextButton(onClick = { includeSubfolders = false; showLinkFolder = true }) {
+                        Text(stringResource(R.string.library_folder_add))
+                    }
                 }
             }
+
+            selectedGroup?.takeIf { it.folderUri != null }?.let { group ->
+                folderErrors[group.id]?.let { error ->
+                    item { Text(error, modifier = Modifier.padding(horizontal = 22.dp), fontSize = 13.sp, color = t.err) }
+                }
+            }
+
             if (refreshing) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp)) {
@@ -253,16 +243,6 @@ fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
                 }
             }
 
-            if (selectedGroup != null && selectedGroup.folderUri == null) {
-                item {
-                    PrimaryButton(
-                        text = stringResource(R.string.library_import),
-                        onClick = { importLauncher.launch(AUDIO_MIME_TYPES) },
-                        leading = Icons.Rounded.Add,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
-                    )
-                }
-            }
         }
     }
 
@@ -272,7 +252,6 @@ fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
             title = { Text(stringResource(R.string.library_folder_add)) },
             text = {
                 Column {
-                    Text(stringResource(R.string.library_folder_description))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = includeSubfolders, onCheckedChange = { includeSubfolders = it })
                         Text(stringResource(R.string.library_folder_recursive))
@@ -304,7 +283,6 @@ fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
         val current = g.playbackPolicyOverride?.let { runCatching { PlaybackPolicy.valueOf(it) }.getOrNull() }
         GlassSheet(
             title = "${g.emoji} ${g.name}",
-            meta = stringResource(R.string.library_policy_prefix, policyLabel(g.playbackPolicyOverride)),
             onDismiss = { editingGroup = null }
         ) {
             listOf(
@@ -388,17 +366,6 @@ fun LibraryScreen(vm: LibraryViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun policyLabel(override: String?): String = stringResource(
-    when (override?.let { runCatching { PlaybackPolicy.valueOf(it) }.getOrNull() }) {
-        PlaybackPolicy.LOOP -> R.string.library_policy_loop
-        PlaybackPolicy.SILENCE -> R.string.library_policy_silence
-        PlaybackPolicy.REAL_MIC -> R.string.library_policy_real_mic
-        else -> R.string.library_policy_follow_global
-    }
-)
-
-// ============ 顶部组 chips ============
-@Composable
 private fun GroupChipsRow(
     groups: List<AudioGroupEntity>,
     selectedId: String?,
@@ -415,13 +382,17 @@ private fun GroupChipsRow(
         items(groups, key = { it.id }) { g ->
             val on = g.id == selectedId
             val shape = RoundedCornerShape(20.dp)
+            val manageLabel = stringResource(R.string.library_manage_group)
             Row(
                 Modifier
                     .height(40.dp)
                     .clip(shape)
                     .background(if (on) t.primary else t.cardFlat)
                     .border(BorderStroke(1.dp, if (on) t.primary else t.border), shape)
-                    .clickable { if (on) onLongPress(g) else onSelect(g.id) }
+                    .semantics { selected = on }
+                    .clickable(onClickLabel = if (on) manageLabel else null, role = Role.Button) {
+                        if (on) onLongPress(g) else onSelect(g.id)
+                    }
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -473,16 +444,17 @@ private fun ClipRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(if (isCurrent) t.primarySoft else Color.Transparent)
-            .clickable(onClick = onSelect)
+            .semantics { selected = isCurrent }
+            .clickable(role = Role.Button, onClick = onSelect)
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(if (isPreviewing) t.primary else t.fill)
-                .clickable(onClick = onPreview),
+                .clickable(role = Role.Button, onClick = onPreview),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -494,41 +466,34 @@ private fun ClipRow(
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    clip.displayName,
-                    fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (isCurrent) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.library_current_marker),
-                        fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
-                        modifier = Modifier
-                            .background(t.primary, RoundedCornerShape(8.dp))
-                            .padding(horizontal = 7.dp, vertical = 2.dp)
-                    )
-                }
-            }
-            Text(clipMeta(clip), fontSize = 12.sp, color = t.ink3, fontFamily = MonoFamily, maxLines = 1)
+            Text(
+                clip.displayName,
+                fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            Text(clipDuration(clip), fontSize = 12.sp, color = t.ink2, fontFamily = MonoFamily)
+        }
+        if (isCurrent) {
+            Icon(Icons.Rounded.Check, null, tint = t.primaryInk, modifier = Modifier.size(18.dp))
         }
         Box(
-            Modifier.size(40.dp, 44.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onMore),
+            Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onMore),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Rounded.MoreVert, null, tint = t.ink3, modifier = Modifier.size(20.dp))
+            Icon(Icons.Rounded.MoreVert, stringResource(R.string.library_clip_options), tint = t.ink2, modifier = Modifier.size(20.dp))
         }
     }
 }
 
-private fun clipMeta(clip: AudioClipEntity): String {
+private fun clipDuration(clip: AudioClipEntity): String {
     val sec = clip.durationMs / 1000
-    val dur = "%02d:%02d".format(sec / 60, sec % 60)
+    return "%02d:%02d".format(sec / 60, sec % 60)
+}
+
+private fun clipMeta(clip: AudioClipEntity): String {
     val sr = if (clip.sampleRate > 0) "${clip.sampleRate} Hz" else "—"
     val ch = if (clip.channels > 0) "${clip.channels}ch" else "—"
-    return "$dur · $sr · $ch · ${formatSize(clip.sizeBytes)}"
+    return "${clipDuration(clip)} · $sr · $ch · ${formatSize(clip.sizeBytes)}"
 }
 
 private fun formatSize(bytes: Long): String = when {

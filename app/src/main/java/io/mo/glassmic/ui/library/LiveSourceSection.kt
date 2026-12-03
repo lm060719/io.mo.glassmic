@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -22,6 +23,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -196,16 +200,12 @@ fun LiveSourceCard(
                 state.status.phase == LivePhase.ERROR -> StatusPill(stringResource(R.string.live_status_error), StatusKind.Error)
             }
         }
-        Text(
-            stringResource(R.string.live_hint),
-            fontSize = 12.sp, color = t.ink3, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)
-        )
         Row(
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .clickable(enabled = !running && !starting) { vm.openPicker(); choosing = true }
-                .padding(vertical = 8.dp),
+                .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (state.selectedPackage.isNotBlank()) {
@@ -219,7 +219,7 @@ fun LiveSourceCard(
                 Text(stringResource(R.string.live_pick_app), fontSize = 15.sp, color = t.primaryInk, modifier = Modifier.weight(1f))
             }
             if (!running && !starting) {
-                Text(stringResource(R.string.live_change), fontSize = 13.sp, color = t.primaryInk)
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = t.ink2)
             }
         }
         if (!state.serviceRunning && !running) {
@@ -248,7 +248,6 @@ fun LiveSourceCard(
         val query by vm.query.collectAsState()
         GlassSheet(
             title = stringResource(R.string.live_pick_app),
-            meta = stringResource(R.string.live_pick_meta),
             onDismiss = { choosing = false }
         ) {
             GlassSearchField(

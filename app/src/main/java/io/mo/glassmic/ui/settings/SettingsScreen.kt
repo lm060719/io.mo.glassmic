@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -210,7 +212,6 @@ fun SettingsScreen(
                 )
                 ToggleRow(
                     title = stringResource(R.string.settings_glass_effect),
-                    subtitle = stringResource(R.string.settings_glass_effect_hint),
                     checked = cfg.appearance.glassEffect,
                     onChange = vm::setGlassEffect
                 )
@@ -225,7 +226,6 @@ fun SettingsScreen(
             item { Section(stringResource(R.string.settings_section_floating)) {
                 ToggleRow(
                     title = stringResource(R.string.settings_floating_enabled),
-                    subtitle = stringResource(R.string.settings_floating_enabled_hint),
                     checked = cfg.floatingWindow.enabled,
                     onChange = vm::setFloatingEnabled
                 )
@@ -259,8 +259,7 @@ fun SettingsScreen(
                     if (customPanel) SoftButton(stringResource(R.string.settings_floating_panel_reset), vm::resetFloatingPanelSize, height = 32.dp)
                 }
                 SettingRow(
-                    title = stringResource(R.string.settings_floating_icon),
-                    subtitle = stringResource(R.string.settings_floating_icon_hint)
+                    title = stringResource(R.string.settings_floating_icon)
                 ) {
                     if (cfg.floatingWindow.customIconPath.isNotBlank()) {
                         SoftButton(stringResource(R.string.settings_floating_icon_reset), { vm.setFloatingIcon(null) }, height = 32.dp)
@@ -270,7 +269,6 @@ fun SettingsScreen(
                 }
                 ToggleRow(
                     title = stringResource(R.string.settings_waveform_enabled),
-                    subtitle = stringResource(R.string.settings_waveform_enabled_hint),
                     checked = cfg.floatingWindow.waveformEnabled,
                     onChange = vm::setWaveformEnabled
                 )
@@ -321,7 +319,7 @@ fun SettingsScreen(
                     onClick = onOpenScope,
                     chevron = true
                 )
-                StackedRow(stringResource(R.string.settings_section_policy), subtitle = stringResource(R.string.settings_policy_hint)) {
+                StackedRow(stringResource(R.string.settings_section_policy)) {
                     Segmented(
                         options = listOf(
                             PlaybackPolicy.LOOP to stringResource(R.string.library_policy_loop),
@@ -338,7 +336,6 @@ fun SettingsScreen(
                 }
                 ToggleRow(
                     title = stringResource(R.string.settings_audio_monitor_enabled),
-                    subtitle = stringResource(R.string.settings_audio_monitor_enabled_hint),
                     checked = cfg.audioMonitor.enabled,
                     onChange = vm::setAudioMonitorEnabled
                 )
@@ -371,21 +368,26 @@ fun SettingsScreen(
                 ).forEach { (backend, label) ->
                     PolicyOption(label, cfg.injectionBackend == backend, enabled = canChange) { vm.setBackend(backend) }
                 }
-                Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    backendError?.let { Text(it, color = t.err, fontSize = 12.sp) }
-                    if (cfg.injectionBackend == InjectionBackend.KERNEL_SU) {
-                        Text(stringResource(R.string.ksu_hint), fontSize = 12.sp, color = t.ink3)
-                        io.mo.glassmic.ui.ksu.KsuStatus(ksuState)
-                    }
-                    Text(stringResource(R.string.backend_switch_hint), fontSize = 12.sp, color = t.ink3, lineHeight = 17.sp)
-                    if (cfg.injectionBackend == InjectionBackend.AUDIO_POLICY) {
-                        Text(stringResource(R.string.backend_policy_hint), fontSize = 12.sp, color = t.ink3, lineHeight = 17.sp)
-                        Text(
-                            policyStatus.label(context), fontSize = 13.sp,
-                            color = if (policyStatus.phase == PolicyPhase.ERROR) t.err else t.ink2
-                        )
-                        if (runtimeState.enabled && policyStatus.phase == PolicyPhase.ERROR) {
-                            SoftButton(stringResource(R.string.backend_retry), vm::retryAudioPolicy, textColor = t.primaryInk)
+                if (backendError != null || cfg.injectionBackend != InjectionBackend.LSPOSED || runtimeState.enabled) {
+                    Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        backendError?.let { Text(it, color = t.err, fontSize = 12.sp) }
+                        if (cfg.injectionBackend == InjectionBackend.KERNEL_SU) {
+                            io.mo.glassmic.ui.ksu.KsuStatus(ksuState)
+                            if (!runtimeState.enabled && !ksuState.connected && ksuState.error == null) {
+                                Text(stringResource(R.string.ksu_hint), fontSize = 12.sp, color = t.ink2)
+                            }
+                        }
+                        if (runtimeState.enabled) {
+                            Text(stringResource(R.string.backend_switch_hint), fontSize = 12.sp, color = t.ink2)
+                        }
+                        if (cfg.injectionBackend == InjectionBackend.AUDIO_POLICY) {
+                            Text(
+                                policyStatus.label(context), fontSize = 13.sp,
+                                color = if (policyStatus.phase == PolicyPhase.ERROR) t.err else t.ink2
+                            )
+                            if (runtimeState.enabled && policyStatus.phase == PolicyPhase.ERROR) {
+                                SoftButton(stringResource(R.string.backend_retry), vm::retryAudioPolicy, textColor = t.primaryInk)
+                            }
                         }
                     }
                 }
@@ -395,7 +397,6 @@ fun SettingsScreen(
                 item { Section(stringResource(R.string.settings_section_tile)) {
                     SettingRow(
                         title = stringResource(R.string.settings_tile_add),
-                        subtitle = stringResource(R.string.settings_tile_add_hint),
                         onClick = onAddTile,
                         chevron = true
                     )
@@ -414,7 +415,6 @@ fun SettingsScreen(
             if (cfg.injectionBackend != InjectionBackend.KERNEL_SU) item { Section(stringResource(R.string.settings_section_experimental)) {
                 ToggleRow(
                     title = stringResource(R.string.settings_experimental_unlock),
-                    subtitle = stringResource(R.string.settings_experimental_unlock_hint),
                     checked = cfg.experimental.unlocked,
                     onChange = vm::setExperimentalUnlocked
                 )
@@ -430,7 +430,6 @@ fun SettingsScreen(
                     )
                     ToggleRow(
                         title = stringResource(R.string.settings_exp_reverb),
-                        subtitle = stringResource(R.string.settings_exp_reverb_hint),
                         checked = cfg.experimental.reverbEnabled,
                         onChange = vm::setReverbEnabled
                     )
@@ -442,7 +441,6 @@ fun SettingsScreen(
                     }
                     ToggleRow(
                         title = stringResource(R.string.settings_exp_speed),
-                        subtitle = stringResource(R.string.settings_exp_speed_hint),
                         checked = cfg.experimental.speedEnabled,
                         onChange = vm::setSpeedEnabled
                     )
@@ -492,16 +490,12 @@ internal fun Section(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun SwitchRow(
-    label: String,
-    hint: String? = null,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit
-) = ToggleRow(title = label, subtitle = hint, checked = checked, onChange = onChange)
-
-@Composable
 internal fun PolicyOption(label: String, selected: Boolean, enabled: Boolean = true, onSelect: () -> Unit) {
-    SettingRow(title = label, onClick = onSelect, enabled = enabled) {
+    SettingRow(
+        title = label,
+        enabled = enabled,
+        modifier = Modifier.selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
+    ) {
         RadioDot(selected)
     }
 }
@@ -510,7 +504,6 @@ internal fun PolicyOption(label: String, selected: Boolean, enabled: Boolean = t
 @Composable
 internal fun <T> DropdownPickerRow(
     title: String,
-    hint: String? = null,
     current: T,
     options: List<Pair<String, T>>,
     onSelect: (T) -> Unit
@@ -518,7 +511,7 @@ internal fun <T> DropdownPickerRow(
     val t = glass
     var expanded by remember { mutableStateOf(false) }
     val currentLabel = options.firstOrNull { it.second == current }?.first.orEmpty()
-    SettingRow(title = title, subtitle = hint, onClick = { expanded = true }) {
+    SettingRow(title = title, onClick = { expanded = true }) {
         Box {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(currentLabel, fontSize = 13.sp, color = t.ink2)
@@ -578,8 +571,7 @@ private fun BackgroundRows(
     }
     when (mode) {
         BackgroundMode.BACKGROUND_IMAGE -> SettingRow(
-            title = stringResource(R.string.settings_background_image_row),
-            subtitle = stringResource(R.string.settings_background_image_hint)
+            title = stringResource(R.string.settings_background_image_row)
         ) {
             SoftButton(stringResource(R.string.settings_background_pick), onPick, height = 32.dp)
         }
@@ -607,7 +599,6 @@ private fun BackgroundRows(
         val dim = if (appearance.hasBackgroundDim()) appearance.backgroundDim else PageBackdrop.DEFAULT_DIM
         StackedRow(
             stringResource(R.string.settings_background_dim),
-            subtitle = stringResource(R.string.settings_background_dim_hint),
             value = "%.0f%%".format(dim * 100)
         ) {
             GlassSlider(value = dim, onValueChange = onDim, valueRange = 0f..0.8f)
