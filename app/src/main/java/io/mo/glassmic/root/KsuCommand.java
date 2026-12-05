@@ -8,6 +8,18 @@ public final class KsuCommand {
     private KsuCommand() {}
     public static final String BINARY = "/data/adb/modules/glassmic/bin/glassmicctl";
 
+    public static boolean supportsVersion(String version) {
+        // The 0.1.2 release retained the 0.1.0.11 control protocol.
+        if (version.equals("0.1.2")) return true;
+        String legacyPrefix = "0.1.0.";
+        if (!version.startsWith(legacyPrefix)) return false;
+        try {
+            return Integer.parseInt(version.substring(legacyPrefix.length())) >= 9;
+        } catch (NumberFormatException ignored) {
+            return false;
+        }
+    }
+
     public static String quote(String value) {
         if (value.indexOf('\0') >= 0) throw new IllegalArgumentException("NUL in argument");
         return "'" + value.replace("'", "'\"'\"'") + "'";

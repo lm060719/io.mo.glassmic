@@ -16,6 +16,12 @@ public final class KsuRegression {
             ConfigSnapshot old = snapshot(policy, false);
             check(old.handlesInAppBackend(policy) && !old.handlesInAppBackend(!policy), "old backend selection changed");
         }
+        for (String version : List.of("0.1.2", "0.1.0.9", "0.1.0.10", "0.1.0.11", "0.1.0.12")) {
+            check(KsuCommand.supportsVersion(version), "compatible module rejected: " + version);
+        }
+        for (String version : List.of("0.1.0.8", "0.1.0", "0.1.1", "0.1.2-rc1", "0.1.2.1", "0.1.3", "0.1.0.invalid")) {
+            check(!KsuCommand.supportsVersion(version), "unknown or unsupported module accepted: " + version);
+        }
         check(KsuCommand.build("targets", Collections.emptyList()).endsWith("'targets'"), "empty scope must clear all targets");
         rejects(() -> KsuCommand.build("stop", List.of()));
         rejects(() -> KsuCommand.build("play", List.of("extra")));

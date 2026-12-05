@@ -25,12 +25,12 @@
     <string name="ksu_speed">Playback speed %1$s×</string>
     <string name="ksu_switch_failed">KSU has not confirmed real microphone mode. Restore the mic in its WebUI, reconnect, then retry switching backends.</string>
     <string name="ksu_mix">Mix real microphone</string>
-    <string name="ksu_mix_upgrade">Mixing requires module 0.1.0.10 or newer. Restart target apps after updating.</string>
+    <string name="ksu_mix_upgrade">Update to module 0.1.2 to use mixing. Restart target apps after updating.</string>
     <string name="ksu_mic_level">Microphone volume · %1$d%%</string>
     <string name="ksu_live_title">Live app audio</string>
     <string name="ksu_live_choose">Choose source app</string>
     <string name="ksu_live_start">Start live input</string>
     <string name="ksu_live_stop">Stop live input</string>
     <string name="ksu_live_source">Live · %1$s</string>
-    <string name="ksu_live_upgrade">Live input requires module 0.1.0.11 or newer. Choose a source app on the main control page.</string>
+    <string name="ksu_live_upgrade">Update to module 0.1.2 to use live input, then choose a source app on the main control page.</string>
 </resources>

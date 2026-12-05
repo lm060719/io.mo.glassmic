@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.PowerManager
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.mo.glassmic.R
 import io.mo.glassmic.data.config.ConfigStore
 import io.mo.glassmic.data.runtime.BootGateRepository
 import io.mo.glassmic.data.runtime.RuntimeStateHolder
@@ -46,10 +47,8 @@ data class KsuSnapshot(
             val json = JSONObject(text)
             check(json.getBoolean("ok")) { json.optString("error", "Module command failed") }
             val version = json.getString("version")
-            // The existing CLI has no capability handshake. Only accept the known protocol family.
-            val revision = version.removePrefix("0.1.0.").toIntOrNull()
-            check(version.startsWith("0.1.0.") && revision != null && revision >= 9) {
-                "Unsupported GlassMic module version: $version (requires 0.1.0.9 or a compatible revision)"
+            check(KsuCommand.supportsVersion(version)) {
+                "Unsupported GlassMic module version: $version (requires 0.1.2 or a compatible 0.1.0.x revision starting at 0.1.0.9)"
             }
             val mode = json.getInt("mode")
             val duration = json.getLong("durationMs")
@@ -143,7 +142,7 @@ class KsuController @Inject constructor(
                 try {
                     if (!permitted()) return@withLock
                     receive("status")
-                    check(state.value.snapshot?.liveSupported == true) { "Live input requires module 0.1.0.11 or newer" }
+                    check(state.value.snapshot?.liveSupported == true) { context.getString(R.string.ksu_live_upgrade) }
                     val source = selectedLivePackage.value
                     val app = context.packageManager.getApplicationInfo(source, 0)
                     val aliases = context.packageManager.getPackagesForUid(app.uid).orEmpty().toSet()
@@ -233,7 +232,7 @@ class KsuController @Inject constructor(
 
     private suspend fun receive(action: String, args: List<String> = emptyList()) {
         if (action == "mix" || action == "mic-level") check(state.value.snapshot?.mixSupported == true) {
-            "Mixing requires GlassMic module 0.1.0.10 or newer"
+            context.getString(R.string.ksu_mix_upgrade)
         }
         val command = KsuCommand.build(action, args)
         if (action != "status") markPending()

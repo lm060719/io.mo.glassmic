@@ -25,12 +25,12 @@
     <string name="ksu_speed">播放速度 %1$s×</string>
     <string name="ksu_switch_failed">未确认 KSU 已恢复真实麦克风，暂不切换后端。请先在模块 WebUI 恢复真麦，并重新连接后重试。</string>
     <string name="ksu_mix">混入真实麦克风</string>
-    <string name="ksu_mix_upgrade">混音需要模块 0.1.0.10 或更新版本；更新后需重新启动目标应用。</string>
+    <string name="ksu_mix_upgrade">请更新到模块 0.1.2 以启用混音。更新后请重启目标应用。</string>
     <string name="ksu_mic_level">人声音量 · %1$d%%</string>
     <string name="ksu_live_title">实时 APP 音频</string>
     <string name="ksu_live_choose">选择音源应用</string>
     <string name="ksu_live_start">开始实时接入</string>
     <string name="ksu_live_stop">停止实时接入</string>
     <string name="ksu_live_source">实时 · %1$s</string>
-    <string name="ksu_live_upgrade">实时接入需要模块 0.1.0.11 或更新版本。请在主控制页选择音源应用。</string>
+    <string name="ksu_live_upgrade">请更新到模块 0.1.2 以启用实时接入，然后在主控制页选择音源应用。</string>
 </resources>
