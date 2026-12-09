@@ -3,7 +3,7 @@ agp = "9.5.1"
 kotlin = "2.4.21"
 ksp = "2.3.14"
 compose-bom = "2026.09.00"
-hilt = "2.60.1"
+hilt = "2.61"
 hilt-navigation = "1.4.0"
 lifecycle = "2.11.0"
 nav-compose = "2.10.2"
@@ -63,7 +63,7 @@ legacy-xposed-api = { module = "de.robv.android.xposed:api", version = "82" }
 
 # 单元测试（tests/ 下的回归检查经 :app:testDebugUnitTest 运行）
 junit = { module = "junit:junit", version = "4.13.2" }
-json = { module = "org.json:json", version = "20250517" }
+json = { module = "org.json:json", version = "20260814" }
 
 # 字节跳动 shadowhook：native inline hook 框架，用于劫持 AAudio
 shadowhook = { module = "com.bytedance.android:shadowhook", version = "1.0.10" }
