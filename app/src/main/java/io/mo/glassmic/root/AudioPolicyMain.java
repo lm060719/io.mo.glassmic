@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Standalone app_process entry point. Uses only framework/Java classes, never the Application/Hilt.
  * The parent owns stdin: EOF or a missing heartbeat terminates this process and its Binder policy.
  * Arguments: comma-separated target app UIDs, FIFO path. All UIDs share one injection mix.
- * PCM FIFO protocol: big-endian int64 discontinuity epoch, int32 length, PCM16 LE mono 48 kHz.
+ * PCM FIFO protocol: big-endian int64 discontinuity epoch, int32 length, PCM16 LE stereo 48 kHz.
  */
 public final class AudioPolicyMain {
     private static volatile long lastHeartbeat = SystemClock.elapsedRealtime();
@@ -70,7 +70,8 @@ public final class AudioPolicyMain {
                     pump(args[1]);
                     exit(0);
                 } catch (Throwable error) {
-                    fail(error);
+                    // STOP may release the audio endpoint during a pending read/write.
+                    if (!exiting.get()) fail(error);
                 }
             }, "glassmic-policy-pcm").start();
             System.out.println("READY");
@@ -114,7 +115,7 @@ public final class AudioPolicyMain {
         Object rule = ruleBuilderClass.getMethod("build").invoke(ruleBuilder);
         Object mixBuilder = mixBuilderClass.getConstructor(ruleClass).newInstance(rule);
         AudioFormat format = new AudioFormat.Builder().setSampleRate(48000)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build();
         mixBuilderClass.getMethod("setFormat", AudioFormat.class).invoke(mixBuilder, format);
         mixBuilderClass.getMethod("setRouteFlags", int.class).invoke(mixBuilder,
@@ -138,6 +139,10 @@ public final class AudioPolicyMain {
         if (track == null || track.getState() != AudioTrack.STATE_INITIALIZED) {
             throw new IllegalStateException("Injection AudioTrack is unavailable");
         }
+        if (track.getChannelCount() != 2 || track.getSampleRate() != 48000) {
+            throw new IllegalStateException("Unexpected injection format " + track.getSampleRate()
+                    + "Hz x" + track.getChannelCount());
+        }
         track.setBufferSizeInFrames(4800); // Bound stale audio to about 100 ms where supported.
         track.play();
     }
@@ -147,10 +152,10 @@ public final class AudioPolicyMain {
         long epoch = Long.MIN_VALUE;
         byte[] pcm = new byte[16384];
         try (DataInputStream input = new DataInputStream(new FileInputStream(fifo))) {
-            while (true) {
+            while (!exiting.get()) {
                 long nextEpoch = input.readLong();
                 int size = input.readInt();
-                if (size <= 0 || size > pcm.length || (size & 1) != 0) {
+                if (size <= 0 || size > pcm.length || (size & 3) != 0) {
                     throw new IllegalArgumentException("Invalid PCM frame size: " + size);
                 }
                 input.readFully(pcm, 0, size);
@@ -162,7 +167,7 @@ public final class AudioPolicyMain {
                 }
                 int offset = 0;
                 long deadline = SystemClock.elapsedRealtime() + 60;
-                while (offset < size) {
+                while (!exiting.get() && offset < size) {
                     int written = track.write(pcm, offset, size - offset, AudioTrack.WRITE_NON_BLOCKING);
                     if (written < 0) throw new IllegalStateException("AudioTrack.write: " + written);
                     offset += written;

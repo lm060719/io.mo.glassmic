@@ -9,6 +9,7 @@ GlassMic is an open-source virtual microphone and audio pipeline testing module 
 ## Features
 
 - Import local audio files such as MP3, WAV, M4A, AAC, OGG, and FLAC.
+- In LSPosed, Root AudioPolicy and KernelSU (module 0.1.3+) modes, stereo files retain separate left and right channels when the recording app requests stereo. Mono requests receive the average of both channels.
 - Link local folders to discover and play audio directly, with optional subfolders and automatic refresh when opening the library.
 - Manage audio clips and groups.
 - Use playback policies: loop, silence after end, or return to the real microphone.
@@ -73,7 +74,7 @@ If the directory is moved, its permission is revoked, or the app is restored fro
 
 ## KernelSU module controls
 
-With the app service stopped, select **Settings → Injection backend → KernelSU module**, then **Connect module** on the microphone tab. Use GlassMic app **1.5.3** or later with KernelSU module **0.1.2** for mixing and live input. The app also accepts module **0.1.0.9** and compatible fourth-segment revisions. Install the module separately, grant the app root access in KernelSU, and enable Zygisk. [KernelSU module 0.1.2 release](https://github.com/lm060719/glassmic-module/releases/tag/0.1.2)
+With the app service stopped, select **Settings → Injection backend → KernelSU module**, then **Connect module** on the microphone tab. Use GlassMic app **1.5.4** or later with KernelSU module **0.1.3** for mixing and live input. The app also accepts module **0.1.0.9** and compatible fourth-segment revisions. Install the module separately, grant the app root access in KernelSU, and enable Zygisk. [KernelSU module 0.1.3 release](https://github.com/lm060719/glassmic-module/releases/tag/0.1.3)
 
 - The microphone page and floating controls share module playback, pause, seek, real-mic/mute, gain (-24 to +12 dB), speed (0.5–2×), and loop state with the WebUI.
 - The library tab reads the module library. Import WAV, MP3 or FLAC (up to 512 MiB) through the system file picker. Imports create module copies without overwriting originals; the APK library remains separate.

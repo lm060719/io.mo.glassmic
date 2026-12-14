@@ -288,9 +288,9 @@ object NativeAAudioHook {
     }
 
     private fun ensurePcmFd(ctx: Context, callerPackage: String) {
-        // native 广播缓冲统一使用 48kHz mono；各录音 stream 再在 native 侧按目标格式转换。
+        // native 广播缓冲统一使用 48kHz stereo；各录音 stream 再在 native 侧按目标格式转换。
         val wantSr = 48_000
-        val wantCh = 1
+        val wantCh = 2
         if (hasPushedFd && pushedFdSr == wantSr && pushedFdCh == wantCh) return
         val now = SystemClock.uptimeMillis()
         if (now < pcmRetryAtMs) return

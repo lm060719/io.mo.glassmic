@@ -123,6 +123,18 @@ public final class AudioRegression {
     }
 
     public static void main(String[] args) {
+        java.nio.ByteBuffer mono = java.nio.ByteBuffer.allocate(8);
+        mono.limit(4);
+        mono.putShort((short) 123).putShort((short) -456);
+        io.mo.glassmic.audio.StereoPcm16.INSTANCE.expandMono(mono);
+        check(mono.position() == 8 && mono.getShort(0) == 123 && mono.getShort(2) == 123
+                && mono.getShort(4) == -456 && mono.getShort(6) == -456, "mono duration and duplication");
+        byte[] stereo = {10, 0, -10, -1, 30, 0, -30, -1};
+        byte[] mix = new io.mo.glassmic.audio.Pcm16Converter(48000, 2, 48000, 1).convert(stereo);
+        check(java.util.Arrays.equals(mix, new byte[4]), "opposite channels cancel without losing a frame");
+        byte[] slow = io.mo.glassmic.audio.StereoPcm16.INSTANCE.resample(stereo, 0.5f);
+        check(slow.length == 16 && slow[4] == 20 && slow[6] == -20
+                && slow[12] == 30 && slow[14] == -30, "stereo interpolation and final frame");
         frequencyResponse();
         bypassAndContinuity();
         transitionsAndExtremes();

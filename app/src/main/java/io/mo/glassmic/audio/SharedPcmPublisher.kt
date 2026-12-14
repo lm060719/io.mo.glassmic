@@ -142,11 +142,11 @@ class SharedPcmPublisher @Inject constructor(
         // 当前所有路径都按 PCM_16 处理；后续如果接入 PCM_FLOAT / PCM_8 需要参数化
         const val BYTES_PER_SAMPLE = 2
         const val MASTER_SAMPLE_RATE = 48_000
-        const val MASTER_CHANNELS = 1
-        const val FRAME_CHUNK_BYTES = 1920 // 20ms @ 48kHz 单声道 PCM16，切片更细更平滑
+        const val MASTER_CHANNELS = 2
+        const val FRAME_CHUNK_BYTES = MASTER_SAMPLE_RATE / 50 * MASTER_CHANNELS * BYTES_PER_SAMPLE // 20 ms
         const val NOISE_SIM_AMPLITUDE = 6_000
         const val HIGH_GAIN_MULTIPLIER = 1.8f
-        const val REVERB_DELAY_SAMPLES = 2_880   // 60ms @48k 单声道
+        const val REVERB_DELAY_SAMPLES = 2_880 * MASTER_CHANNELS // 60 ms of interleaved frames
         const val WAVEFORM_POINTS_PER_FRAME = 24 // 每帧下采样出的波形振幅点数
         const val PUBLISHER_EVENT_LIMIT = 160
         const val DROP_EVENT_INTERVAL_MS = 500L
@@ -174,7 +174,7 @@ class SharedPcmPublisher @Inject constructor(
     @Volatile private var effects = AudioEffects()
     // 仅在广播协程单线程访问，无需同步
     private val reverbLine = ReverbLine(REVERB_DELAY_SAMPLES)
-    private val bandFilter = StreamingBandFilter()
+    private val bandFilters = Array(MASTER_CHANNELS) { StreamingBandFilter() }
     private val effectsEpoch = AtomicLong()
     private val streamEpoch = AtomicLong()
     private var appliedEffectsEpoch = -1L
@@ -408,7 +408,10 @@ class SharedPcmPublisher @Inject constructor(
                     else -> currentSource
                 }
 
-                val n = runCatching { readSource.read(frame, sr, ch) }.getOrElse {
+                // TTS stores mono PCM. Read the same 20 ms before duplication.
+                val mono = readSource.type == SourceType.TTS
+                if (mono) frame.limit(frame.capacity() / ch)
+                val n = runCatching { readSource.read(frame, sr, if (mono) 1 else ch) }.getOrElse {
                     if (fallbackToSilence(readSource)) {
                         watchdog.onAudioEngineFailure()
                         GlassLog.b("Publisher") { "read 失败: ${it.message}，降级静音" }
@@ -423,6 +426,7 @@ class SharedPcmPublisher @Inject constructor(
                         if (!paused && readSource === currentSource && readSource.type != SourceType.SILENCE) {
                             watchdog.onAudioEngineHealthy()
                         }
+                        if (mono) StereoPcm16.expandMono(frame)
                         frame.flip()
                         if (!paused) runtime.setPosition(readSource.positionMs())
                         // 变速会改变实际广播的字节数——按广播出去的量节流，
@@ -589,12 +593,12 @@ class SharedPcmPublisher @Inject constructor(
         // reset again for the next source, even if its generation changed during this read.
         val reset = epoch != appliedEffectsEpoch
         appliedEffectsEpoch = epoch
-        bandFilter.beginFrame(fx.band, reset)
+        bandFilters.forEach { it.beginFrame(fx.band, reset) }
         // 未启用混响时清空延迟线，避免下次开启时残留旧回声
         if (!fx.reverb || reset) reverbLine.reset()
 
         // 变速（变速变调）：线性重采样，改变样本数量
-        val data = if (fx.speed && allowSpeed) resample(input, fx.speedFactor) else input
+        val data = if (fx.speed && allowSpeed) StereoPcm16.resample(input, fx.speedFactor) else input
 
         var inputSquares = 0.0
         var outputSquares = 0.0
@@ -616,7 +620,7 @@ class SharedPcmPublisher @Inject constructor(
             if (fx.reverb) {
                 mixed = reverbLine.process(mixed, fx.reverbAmount)
             }
-            mixed = bandFilter.process(mixed)
+            mixed = bandFilters[(i / BYTES_PER_SAMPLE) % MASTER_CHANNELS].process(mixed)
             if (mixed > Short.MAX_VALUE || mixed < Short.MIN_VALUE) overRangeSamples++
             val clipped = PcmOutputLimiter.apply(mixed, fx.limiterEnabled)
             peak = maxOf(peak, kotlin.math.abs(clipped))
@@ -647,33 +651,6 @@ class SharedPcmPublisher @Inject constructor(
             time = System.currentTimeMillis()
         )
         return data
-    }
-
-    /** PCM16 线性重采样：speed>1 加速（样本变少、音调升高），speed<1 减速。 */
-    private fun resample(input: ByteArray, speed: Float): ByteArray {
-        val inSamples = input.size / 2
-        if (inSamples <= 0) return input
-        val outSamples = (inSamples / speed).toInt().coerceAtLeast(1)
-        val out = ByteArray(outSamples * 2)
-        var j = 0
-        while (j < outSamples) {
-            val srcPos = j * speed
-            val i0 = srcPos.toInt()
-            val frac = srcPos - i0
-            val s0 = sampleAt(input, i0, inSamples)
-            val s1 = sampleAt(input, i0 + 1, inSamples)
-            val v = (s0 + (s1 - s0) * frac).toInt()
-                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-            out[j * 2] = (v and 0xFF).toByte()
-            out[j * 2 + 1] = ((v ushr 8) and 0xFF).toByte()
-            j++
-        }
-        return out
-    }
-
-    private fun sampleAt(b: ByteArray, idx: Int, total: Int): Float {
-        val i = idx.coerceIn(0, total - 1)
-        return (((b[i * 2 + 1].toInt() shl 8) or (b[i * 2].toInt() and 0xFF)).toShort()).toFloat()
     }
 
     private fun startConsumerWriter(consumer: Consumer) {
@@ -762,7 +739,7 @@ class SharedPcmPublisher @Inject constructor(
             put("exact_zero_ratio", if (analyzed > 0L) exactZero.toDouble() / analyzed else 0.0)
             put(
                 "max_near_silent_run_ms",
-                integrityMaxNearSilentRunSamples.get() * 1000L / MASTER_SAMPLE_RATE
+                integrityMaxNearSilentRunSamples.get() * 1000L / MASTER_SAMPLE_RATE / MASTER_CHANNELS
             )
             put("near_silence_rms_threshold_pcm16", NEAR_SILENCE_RMS_PCM16)
         })

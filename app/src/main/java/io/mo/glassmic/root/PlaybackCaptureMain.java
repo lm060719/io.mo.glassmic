@@ -27,18 +27,18 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Uses only framework/Java classes, never the Application/Hilt.
  *
  * Registers a dynamic AudioPolicy whose loopback mix matches the source app's players by UID,
- * reads it through {@code createAudioRecordSink} and streams raw PCM16 LE mono 48 kHz into a FIFO
+ * reads it through {@code createAudioRecordSink} and streams raw PCM16 LE stereo 48 kHz into a FIFO
  * or directly into the KSU module's root-only Unix socket.
  * A root-registered policy is not subject to the player's allowed-capture policy, and must NOT set
  * {@code allowPrivilegedPlaybackCapture}: that path is capped at 16 kHz.
  *
  * Arguments: source app UID, render flag (1 = keep playing on the device, 0 = divert), FIFO path
- * or {@code --ksu source.package positive-session-token}.
+ * or {@code --ksu[2] source.package positive-session-token}.
  * Ownership mirrors {@link AudioPolicyMain}: stdin EOF / STOP or a missing PING ends the process.
  */
 public final class PlaybackCaptureMain {
     private static final int SAMPLE_RATE = 48000;
-    private static final int CHUNK_BYTES = 1920; // 20 ms mono PCM16
+    private static final int MONO_BYTES = 1920; // 20 ms PCM16 per channel
 
     private static volatile long lastHeartbeat = SystemClock.elapsedRealtime();
     private static volatile Context context;
@@ -48,7 +48,7 @@ public final class PlaybackCaptureMain {
     private static final AtomicBoolean exiting = new AtomicBoolean();
 
     public static void main(String[] args) {
-        if (Process.myUid() != 0 || (args.length != 3 && (args.length != 5 || !"--ksu".equals(args[2])))) {
+        if (Process.myUid() != 0 || (args.length != 3 && (args.length != 5 || !("--ksu".equals(args[2]) || "--ksu2".equals(args[2]))))) {
             System.out.println("ERROR Root access, source UID, render flag and FIFO are required");
             System.exit(1);
         }
@@ -81,14 +81,16 @@ public final class PlaybackCaptureMain {
             Class<?> activityThread = Class.forName("android.app.ActivityThread");
             Object thread = activityThread.getMethod("systemMain").invoke(null);
             context = (Context) activityThread.getMethod("getSystemContext").invoke(thread);
-            register(uid, render);
+            boolean stereo = args.length == 3 || "--ksu2".equals(args[2]);
+            register(uid, render, stereo);
             new Thread(() -> {
                 try {
-                    if (args.length == 5) pumpModule(args[3], Long.parseLong(args[4]));
+                    if (args.length == 5) pumpModule(args[3], Long.parseLong(args[4]), stereo);
                     else pump(args[2]);
                     exit(0);
                 } catch (Throwable error) {
-                    fail(error);
+                    // STOP may release the audio endpoint during a pending read/write.
+                    if (!exiting.get()) fail(error);
                 }
             }, "glassmic-capture-pcm").start();
             Looper.loop();
@@ -97,7 +99,7 @@ public final class PlaybackCaptureMain {
         }
     }
 
-    private static void register(int uid, boolean render) throws Exception {
+    private static void register(int uid, boolean render, boolean stereo) throws Exception {
         Class<?> ruleClass = Class.forName("android.media.audiopolicy.AudioMixingRule");
         Class<?> ruleBuilderClass = Class.forName("android.media.audiopolicy.AudioMixingRule$Builder");
         Class<?> mixClass = Class.forName("android.media.audiopolicy.AudioMix");
@@ -119,7 +121,7 @@ public final class PlaybackCaptureMain {
 
         // The mix format uses an OUTPUT channel mask; the record sink converts it to the input mask.
         AudioFormat format = new AudioFormat.Builder().setSampleRate(SAMPLE_RATE)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                .setChannelMask(stereo ? AudioFormat.CHANNEL_OUT_STEREO : AudioFormat.CHANNEL_OUT_MONO)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build();
         Object mixBuilder = mixBuilderClass.getConstructor(ruleClass).newInstance(rule);
         mixBuilderClass.getMethod("setFormat", AudioFormat.class).invoke(mixBuilder, format);
@@ -146,7 +148,7 @@ public final class PlaybackCaptureMain {
         if (record == null || record.getState() != AudioRecord.STATE_INITIALIZED) {
             throw new IllegalStateException("Capture AudioRecord is unavailable");
         }
-        if (record.getSampleRate() != SAMPLE_RATE || record.getChannelCount() != 1) {
+        if (record.getSampleRate() != SAMPLE_RATE || record.getChannelCount() != (stereo ? 2 : 1)) {
             throw new IllegalStateException("Unexpected capture format " + record.getSampleRate()
                     + "Hz x" + record.getChannelCount());
         }
@@ -158,12 +160,12 @@ public final class PlaybackCaptureMain {
 
     private static void pump(String fifo) throws Exception {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
-        byte[] pcm = new byte[CHUNK_BYTES];
+        byte[] pcm = new byte[MONO_BYTES * 2];
         // The parent opened the read end before launching us, so this open does not block.
         try (FileOutputStream out = new FileOutputStream(fifo)) {
             System.out.println("READY");
             System.out.flush();
-            while (true) {
+            while (!exiting.get()) {
                 int n = record.read(pcm, 0, pcm.length);
                 if (n < 0) throw new IllegalStateException("AudioRecord.read: " + n);
                 if (n > 0) out.write(pcm, 0, n); // EPIPE once the parent closes its end.
@@ -171,7 +173,7 @@ public final class PlaybackCaptureMain {
         }
     }
 
-    private static void pumpModule(String sourcePackage, long session) throws Exception {
+    private static void pumpModule(String sourcePackage, long session, boolean stereo) throws Exception {
         Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
         try (LocalSocket socket = new LocalSocket()) {
             socket.connect(new LocalSocketAddress("/data/adb/glassmic/control.sock", LocalSocketAddress.Namespace.FILESYSTEM));
@@ -179,7 +181,7 @@ public final class PlaybackCaptureMain {
             Os.setsockoptTimeval(socket.getFileDescriptor(), OsConstants.SOL_SOCKET, OsConstants.SO_SNDTIMEO,
                     StructTimeval.fromMillis(2000));
             OutputStream out = socket.getOutputStream();
-            out.write(KsuLiveProtocol.request(sourcePackage, session));
+            out.write(KsuLiveProtocol.request(sourcePackage, session, stereo));
             JSONObject reply = new JSONObject(KsuLiveProtocol.reply(socket.getInputStream()));
             if (!reply.getBoolean("ok") || !Long.toString(session).equals(reply.optString("liveSession")))
                 throw new IllegalStateException(reply.optString("error", "Module live handshake failed"));
@@ -190,8 +192,8 @@ public final class PlaybackCaptureMain {
                 exit(0);
             }, "glassmic-module-owner").start();
             System.out.println("READY");System.out.flush();
-            byte[] pcm = new byte[CHUNK_BYTES];
-            while (true) {
+            byte[] pcm = new byte[stereo ? MONO_BYTES * 2 : MONO_BYTES];
+            while (!exiting.get()) {
                 int n = record.read(pcm, 0, pcm.length);
                 if (n < 0) throw new IllegalStateException("AudioRecord.read: " + n);
                 if (n > 0) out.write(pcm, 0, n);

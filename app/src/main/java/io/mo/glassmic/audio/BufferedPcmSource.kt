@@ -4,9 +4,9 @@ import io.mo.glassmic.core.model.SourceType
 import java.nio.ByteBuffer
 
 /**
- * 播放一段已经生成好的、主时钟格式（48kHz 单声道 PCM16）的音频。
+ * 播放一段已经生成好的、缓存格式（48kHz 单声道 PCM16）的音频。
  *
- * 用于「先生成后播放」：TTS 合成结果先转成主格式缓存，用户点播放时用本 source 喂给管线，
+ * 用于「先生成后播放」：TTS 合成结果先转成单声道缓存，用户点播放时用本 source 喂给管线，
  * 可重复播放（每次重新 setSource 或 [reset] 从头开始）。播完返回 -1（EOF）交由播放策略处理。
  */
 class BufferedPcmSource(private val pcm: ByteArray) : AudioSourceProvider {

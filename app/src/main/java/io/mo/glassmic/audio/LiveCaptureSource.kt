@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicLong
  * - 积压超过 [HIGH_BYTES]（暂停期间或时钟漂移）时丢掉最旧的数据回到 [TARGET_BYTES]，把延迟钉住。
  *
  * [read] 总是写满请求的字节数：实时源没有 EOF，Publisher 靠返回量维持实时节奏。
- * 格式固定为主时钟格式 48kHz 单声道 PCM16。
+ * 抓取格式固定为 48kHz 双声道 PCM16。
  */
 class LiveCaptureSource(
     val packageName: String,
@@ -98,8 +98,8 @@ class LiveCaptureSource(
 
     private fun alignDown(n: Int) = n - (n % BYTES_PER_FRAME)
 
-    private companion object {
-        const val BYTES_PER_FRAME = 2
+    internal companion object {
+        const val BYTES_PER_FRAME = 4
         const val BYTES_PER_SECOND = 48_000 * BYTES_PER_FRAME
         const val CAPACITY_BYTES = BYTES_PER_SECOND          // 1 s
         const val PRIME_BYTES = BYTES_PER_SECOND * 40 / 1000  // 40 ms

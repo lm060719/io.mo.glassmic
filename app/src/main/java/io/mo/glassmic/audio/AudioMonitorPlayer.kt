@@ -13,7 +13,7 @@ import javax.inject.Singleton
 /**
  * 实时耳返 / 本地监听播放器。
  *
- * 当虚拟麦克风向目标应用推流时，同步把主格式（48kHz 单声道 PCM16）音频写入 AudioTrack，
+ * 当虚拟麦克风向目标应用推流时，同步把主格式（48kHz 双声道 PCM16）音频写入 AudioTrack，
  * 让用户通过扬声器或耳机实时听到当前替换的音源内容与进度。
  */
 @Singleton
@@ -26,7 +26,7 @@ class AudioMonitorPlayer @Inject constructor() {
 
     private companion object {
         const val SAMPLE_RATE = 48_000
-        const val CHANNEL_CONFIG = AudioFormat.CHANNEL_OUT_MONO
+        const val CHANNEL_CONFIG = AudioFormat.CHANNEL_OUT_STEREO
         const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
     }
 
@@ -100,7 +100,7 @@ class AudioMonitorPlayer @Inject constructor() {
         release()
         return try {
             val minBuf = AudioTrack.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
-            val bufSize = (minBuf * 2).coerceAtLeast(1920 * 2)
+            val bufSize = (minBuf * 2).coerceAtLeast(3840 * 2)
 
             val track = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 AudioTrack.Builder()

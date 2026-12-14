@@ -145,7 +145,8 @@ internal class Pcm16Converter(
         while (true) {
             val centerIndex = sourceCursor.toInt()
             // 判断是否已超出当前可用源样本的滤波右边界
-            if (centerIndex + filterHalf + 1 >= totalSourceFrames) {
+            // Equal-rate channel conversion needs no lookahead, including the last frame.
+            if (centerIndex >= totalSourceFrames || (needsFilter && centerIndex + filterHalf + 1 >= totalSourceFrames)) {
                 break
             }
 

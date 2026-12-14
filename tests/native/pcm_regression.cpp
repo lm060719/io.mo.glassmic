@@ -334,6 +334,14 @@ static void capture_heartbeat() {
 }
 
 int main() {
+    prepare(0, 2);
+    int16_t lr[] = {1200, -400, -600, 800};
+    g_ring_buffer.write(reinterpret_cast<uint8_t*>(lr), sizeof(lr));
+    int16_t stereo[4] = {}, mono[2] = {};
+    fill_pcm_impl(stereo, AAUDIO_FORMAT_PCM_I16, 2, 48000, 2, CapturePath::AAUDIO_CALLBACK);
+    fill_pcm_impl(mono, AAUDIO_FORMAT_PCM_I16, 1, 48000, 2, CapturePath::AAUDIO_READ);
+    assert(std::memcmp(lr, stereo, sizeof(lr)) == 0);
+    assert(mono[0] == 400 && mono[1] == 100);
     read_contract();
     large_buffers();
     underruns();

@@ -102,7 +102,7 @@ class LiveCaptureController @Inject constructor(
     }
 
     /** 开始抓取 [packageName] 的播放声音；失败抛异常并把状态置为 ERROR。 */
-    suspend fun open(packageName: String, render: Boolean = true, moduleSession: Long? = null): LiveCaptureSource = mutex.withLock {
+    suspend fun open(packageName: String, render: Boolean = true, moduleSession: Long? = null, moduleStereo: Boolean = false): LiveCaptureSource = mutex.withLock {
         closeLocked()
         publish(LivePhase.STARTING, packageName)
         try {
@@ -111,7 +111,7 @@ class LiveCaptureController @Inject constructor(
                 "不支持抓取系统进程或 GlassMic 自身"
             }
             if (app.flags and ApplicationInfo.FLAG_INSTALLED == 0) throw IOException("应用未安装")
-            val opened = start(app.uid, render, packageName, moduleSession)
+            val opened = start(app.uid, render, packageName, moduleSession, moduleStereo)
             session = opened
             withTimeout(START_TIMEOUT_MS) { opened.ready.await() }
             if (moduleSession == null) startPump(opened)
@@ -147,7 +147,7 @@ class LiveCaptureController @Inject constructor(
         }
     }
 
-    private fun start(uid: Int, render: Boolean, packageName: String, moduleSession: Long?): Session {
+    private fun start(uid: Int, render: Boolean, packageName: String, moduleSession: Long?, moduleStereo: Boolean): Session {
         val dir = File(context.filesDir, "live-capture").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() } // 上次异常退出残留的 FIFO
         val fifo = if (moduleSession == null) File(dir, "pcm-${UUID.randomUUID()}") else null
@@ -160,7 +160,8 @@ class LiveCaptureController @Inject constructor(
         }
         val destination = if (moduleSession != null) {
             KsuLiveProtocol.request(packageName, moduleSession) // validate before building shell text
-            "--ksu ${quote(packageName)} $moduleSession"
+            val option = if (moduleStereo) "--ksu2" else "--ksu"
+            "$option ${quote(packageName)} $moduleSession"
         } else quote(checkNotNull(fifo).absolutePath)
         val command = "CLASSPATH=${quote(context.applicationInfo.sourceDir)} exec /system/bin/app_process " +
             "/system/bin io.mo.glassmic.root.PlaybackCaptureMain $uid ${if (render) 1 else 0} $destination"
@@ -227,20 +228,17 @@ class LiveCaptureController @Inject constructor(
             runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO) }
             val buf = ByteArray(4096)
             val pfd = StructPollfd().apply { fd = captureFd; events = OsConstants.POLLIN.toShort() }
-            var carry = -1 // 奇数字节时暂存，保证推进去的始终是完整 16 位样本
+            var carry = 0 // Partial stereo frame retained across FIFO reads.
             while (!current.closed) {
                 try {
                     if (Os.poll(arrayOf(pfd), 200) <= 0) continue
-                    val n = Os.read(captureFd, buf, 1, buf.size - 1)
+                    val n = Os.read(captureFd, buf, carry, buf.size - carry)
                     if (n == 0) { Thread.sleep(20); continue } // 写端尚未打开或已关闭
-                    var start = 1
-                    var len = n
-                    if (carry >= 0) { buf[0] = carry.toByte(); start = 0; len++ ; carry = -1 }
-                    if (len % 2 != 0) { carry = buf[start + len - 1].toInt() and 0xFF; len-- }
-                    if (len > 0) {
-                        if (start == 1) System.arraycopy(buf, 1, buf, 0, len)
-                        current.source.push(buf, len)
-                    }
+                    val total = carry + n
+                    carry = total % LiveCaptureSource.BYTES_PER_FRAME
+                    val complete = total - carry
+                    if (complete > 0) current.source.push(buf, complete)
+                    if (carry > 0) System.arraycopy(buf, complete, buf, 0, carry)
                 } catch (error: ErrnoException) {
                     if (error.errno == OsConstants.EAGAIN || error.errno == OsConstants.EINTR) continue
                     current.error = error.message

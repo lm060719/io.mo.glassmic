@@ -7,6 +7,8 @@ import java.util.Arrays;
 public final class KsuLiveRegression {
     public static void main(String[] args) {
         byte[] wire = KsuLiveProtocol.request("com.example.music", 0x123456789abcdefL);
+        byte[] stereo = KsuLiveProtocol.request("com.example.music", 1, true);
+        check(ByteBuffer.wrap(stereo).order(ByteOrder.LITTLE_ENDIAN).getInt(4) == 17, "stereo live opcode");
         ByteBuffer b = ByteBuffer.wrap(wire).order(ByteOrder.LITTLE_ENDIAN);
         check(wire.length == 4120 && b.getInt() == 0x474D3031 && b.getInt() == 16, "native request ABI");
         check(b.getLong() == 0x123456789abcdefL && b.getInt() == 0 && b.getInt() == 0, "session token and reserved fields");

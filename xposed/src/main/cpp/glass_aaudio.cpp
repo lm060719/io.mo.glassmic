@@ -312,6 +312,7 @@ static void convert_frames(
             const float rv1 = at(i1, 1);
             rv = rv0 + (rv1 - rv0) * frac;
         }
+        if (dst_channels == 1) lv = (lv + rv) * 0.5f;
         if (limit) {
             lv = soft_limit_f(lv);
             rv = soft_limit_f(rv);

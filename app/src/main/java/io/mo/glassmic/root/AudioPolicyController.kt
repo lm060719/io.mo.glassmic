@@ -120,7 +120,7 @@ class AudioPolicyController @Inject constructor(
         put("phase", status.value.phase.name)
         put("detail", status.value.detail)
         put("sample_rate", 48000)
-        put("channels", 1)
+        put("channels", 2)
         put("format", "PCM16")
     }
 
@@ -360,7 +360,7 @@ class AudioPolicyController @Inject constructor(
                     }
                 } finally { Os.close(fd) }
                 try {
-                    current.consumer = publisher.get().attachConsumer(pkg, 48000, 1, parcel,
+                    current.consumer = publisher.get().attachConsumer(pkg, 48000, 2, parcel,
                         bufferBytes = 4096, queueCapacity = 2, framed = true)
                 } catch (error: Exception) {
                     parcel.close()

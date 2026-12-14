@@ -10,7 +10,7 @@ public final class KsuCommand {
 
     public static boolean supportsVersion(String version) {
         // The 0.1.2 release retained the 0.1.0.11 control protocol.
-        if (version.equals("0.1.2")) return true;
+        if (version.matches("0[.]1[.][23]([.][1-9][0-9]*)?")) return true;
         String legacyPrefix = "0.1.0.";
         if (!version.startsWith(legacyPrefix)) return false;
         try {

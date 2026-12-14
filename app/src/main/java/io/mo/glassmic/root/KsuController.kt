@@ -38,7 +38,8 @@ data class KsuSnapshot(
     val liveSupported: Boolean = false,
     val live: Boolean = false,
     val liveSource: String = "",
-    val liveSession: String = ""
+    val liveSession: String = "",
+    val stereoLiveSupported: Boolean = false
 ) {
     val playing: Boolean get() = mode == 1 && !paused
 
@@ -48,7 +49,7 @@ data class KsuSnapshot(
             check(json.getBoolean("ok")) { json.optString("error", "Module command failed") }
             val version = json.getString("version")
             check(KsuCommand.supportsVersion(version)) {
-                "Unsupported GlassMic module version: $version (requires 0.1.2 or a compatible 0.1.0.x revision starting at 0.1.0.9)"
+                "Unsupported GlassMic module version: $version (requires 0.1.3, 0.1.2 or a compatible 0.1.0.x revision starting at 0.1.0.9)"
             }
             val mode = json.getInt("mode")
             val duration = json.getLong("durationMs")
@@ -76,7 +77,8 @@ data class KsuSnapshot(
                 (0 until targets.length()).map { targets.getString(it) }.toSet(),
                 mixSupported, mixSupported && json.getBoolean("mix"), micLevel.toInt(), needsRestart,
                 json.optBoolean("liveSupported", false), json.optBoolean("live", false),
-                json.optString("liveSource", ""), json.optString("liveSession", ""))
+                json.optString("liveSource", ""), json.optString("liveSession", ""),
+                json.optBoolean("stereoLiveSupported", false))
         }
     }
 }
@@ -153,7 +155,8 @@ class KsuController @Inject constructor(
                     val token = (UUID.randomUUID().mostSignificantBits and Long.MAX_VALUE).coerceAtLeast(1)
                     liveSession = token.toString()
                     liveWake.acquire()
-                    capture.open(source, render = true, moduleSession = token)
+                    capture.open(source, render = true, moduleSession = token,
+                        moduleStereo = state.value.snapshot?.stereoLiveSupported == true)
                     if (!permitted()) { stopCapture(); receive("real"); return@withLock }
                     receive("status")
                     check(state.value.snapshot?.liveSession == token.toString()) { "Live input was interrupted" }
