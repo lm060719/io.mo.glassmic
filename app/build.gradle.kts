@@ -10,7 +10,9 @@ android {
     namespace = "io.mo.glassmic"
     // 最新 AndroidX（core 1.19 / lifecycle 2.11 / Compose 1.12）要求以 API 37 编译；
     // targetSdk 不变，运行时行为不受影响。
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "io.mo.glassmic"

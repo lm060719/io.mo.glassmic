@@ -42,7 +42,7 @@ jobs:
           log-accepted-android-sdk-licenses: false
 
       - name: 安装项目要求的 SDK 和原生工具链
-        run: sdkmanager "platforms;android-35" "platforms;android-37.0" "build-tools;36.0.0" "cmake;3.22.1" "ndk;26.1.10909125"
+        run: sdkmanager "platforms;android-35" "platforms;android-37.1" "build-tools;36.0.0" "cmake;3.22.1" "ndk;26.1.10909125"
 
       - name: 编译诊断检查类及 Release 安装包
         run: bash ./gradlew :app:compileDebugKotlin :xposed:compileDebugKotlin :app:assembleRelease --no-daemon --console=plain

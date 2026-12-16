@@ -24,7 +24,7 @@ Fall back to Grep/Glob only for plain-text matches (comments, strings, resources
 
 Output: `app/build/outputs/apk/debug/`
 
-Requirements: JDK 17, Android SDK platforms 35 and 37 (`platforms;android-37.0`), Build-Tools 36.0.0 (what CI uses). Native builds use CMake 3.22.1 and NDK r26b (26.1.10909125), pinned in `xposed/build.gradle.kts`.
+Requirements: JDK 17, Android SDK platforms 35 and 37.1 (`platforms;android-37.1`), Build-Tools 36.0.0 (what CI uses). Native builds use CMake 3.22.1 and NDK r26b (26.1.10909125), pinned in `xposed/build.gradle.kts`.
 
 ## Tests
 
@@ -71,7 +71,7 @@ Dependency flow: `app` → `core`, `app` → `xposed` → `core`. The `xposed` m
 - Room exports schemas to `app/schemas/`; commit the new JSON with every database version bump.
 - `jniLibs.pickFirsts` for `libshadowhook.so` and `libshadowhook_nothing.so` — the .so comes from both the `:xposed` module and the shadowhook AAR; content is identical.
 - Resource configurations: only `zh-rCN` and `en` are bundled.
-- `minSdk = 29` (Android 10), `targetSdk = 35` (Android 15). `compileSdk` is 37 for `app` (required by current AndroidX) and 35 for `core` / `xposed`.
+- `minSdk = 29` (Android 10), `targetSdk = 35` (Android 15). `compileSdk` is 37.1 for `app` (required by current AndroidX) and 35 for `core` / `xposed`.
 - Release builds use ProGuard with minification and resource shrinking enabled.
 
 ## LSPosed Scope
