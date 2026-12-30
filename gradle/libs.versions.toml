@@ -17,7 +17,7 @@ documentfile = "1.1.0"
 
 [libraries]
 # AndroidX 基础
-androidx-core-ktx = { module = "androidx.core:core-ktx", version = "1.19.1" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version = "1.20.0" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version = "1.8.0" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version = "1.13.0" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
